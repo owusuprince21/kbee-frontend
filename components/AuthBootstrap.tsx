@@ -29,6 +29,12 @@ async function syncFirebaseCustomer(firebaseUser: FirebaseUser, customerPayload:
   });
 }
 
+async function waitForFirebaseAuthRestore() {
+  if (typeof (auth as any).authStateReady === 'function') {
+    await (auth as any).authStateReady();
+  }
+}
+
 export default function AuthBootstrap() {
   const { hasHydrated, setUser, setToken, setAuthReady } = useAuthStore();
 
@@ -39,6 +45,40 @@ export default function AuthBootstrap() {
     let active = true;
     setAuthReady(false);
 
+    const syncCurrentFirebaseUser = async (firebaseUser: FirebaseUser) => {
+      const payload = {
+        email: firebaseUser.email || '',
+        full_name: firebaseUser.displayName || '',
+        photo_url: firebaseUser.photoURL || '',
+      };
+      const customer = await syncFirebaseCustomer(firebaseUser, payload);
+      if (!active) return;
+      setUser(userFromCustomer(customer));
+      setToken(null);
+      clearGuestId();
+      setAuthReady(true);
+      window.dispatchEvent(new Event('cart:updated'));
+      window.dispatchEvent(new Event('wishlist:updated'));
+    };
+
+    const restoreBackendSession = async () => {
+      try {
+        const sessionCustomer = await http('/api/customers/session/');
+        if (!active) return;
+        setUser(userFromCustomer(sessionCustomer));
+        setToken(null);
+        clearGuestId();
+      } catch {
+        if (!active) return;
+        // Keep the persisted visual state, but protected requests will wait for
+        // Firebase/http auth restoration before sending bearer-backed calls.
+        setUser(useAuthStore.getState().user);
+        setToken(null);
+      } finally {
+        if (active) setAuthReady(true);
+      }
+    };
+
     configurePrivateAuthPersistence()
       .then(() => {
         if (usesMemoryAuthPersistence()) clearLegacyAuthStorage();
@@ -46,44 +86,18 @@ export default function AuthBootstrap() {
       .catch(() => {
         if (usesMemoryAuthPersistence()) clearLegacyAuthStorage();
       })
+      .then(waitForFirebaseAuthRestore)
       .finally(() => {
         if (!active) return;
 
         unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
           if (!firebaseUser) {
-            try {
-              const sessionCustomer = await http('/api/customers/session/');
-              if (!active) return;
-              setUser(userFromCustomer(sessionCustomer));
-              setToken(null);
-              clearGuestId();
-            } catch {
-              if (!active) return;
-              // Firebase is intentionally memory-only, so after a hard refresh
-              // the backend session or the safe persisted customer is the source
-              // of truth. Do not clear it unless the user explicitly logs out.
-              setUser(useAuthStore.getState().user);
-              setToken(null);
-            } finally {
-              if (active) setAuthReady(true);
-            }
+            await restoreBackendSession();
             return;
           }
 
           try {
-            const payload = {
-              email: firebaseUser.email || '',
-              full_name: firebaseUser.displayName || '',
-              photo_url: firebaseUser.photoURL || '',
-            };
-            const customer = await syncFirebaseCustomer(firebaseUser, payload);
-            if (!active) return;
-            setUser(userFromCustomer(customer));
-            setToken(null);
-            clearGuestId();
-            setAuthReady(true);
-            window.dispatchEvent(new Event('cart:updated'));
-            window.dispatchEvent(new Event('wishlist:updated'));
+            await syncCurrentFirebaseUser(firebaseUser);
           } catch {
             if (!active) return;
             setUser(null);
@@ -93,8 +107,30 @@ export default function AuthBootstrap() {
         });
       });
 
+    const refreshAuthOnResume = async () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      try {
+        await waitForFirebaseAuthRestore();
+        const firebaseUser = auth.currentUser;
+        if (firebaseUser) {
+          setAuthReady(false);
+          await syncCurrentFirebaseUser(firebaseUser);
+        } else if (useAuthStore.getState().user) {
+          setAuthReady(false);
+          await restoreBackendSession();
+        }
+      } catch {
+        if (active) setAuthReady(true);
+      }
+    };
+
+    window.addEventListener('focus', refreshAuthOnResume);
+    document.addEventListener('visibilitychange', refreshAuthOnResume);
+
     return () => {
       active = false;
+      window.removeEventListener('focus', refreshAuthOnResume);
+      document.removeEventListener('visibilitychange', refreshAuthOnResume);
       unsubscribe?.();
     };
   }, [hasHydrated, setAuthReady, setToken, setUser]);
