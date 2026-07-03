@@ -1,7 +1,7 @@
 'use client';
 import { useEffect } from 'react';
 import { onAuthStateChanged, type User as FirebaseUser } from 'firebase/auth';
-import { auth, clearLegacyAuthStorage, configurePrivateAuthPersistence } from '@/lib/firebase';
+import { auth, clearLegacyAuthStorage, configurePrivateAuthPersistence, usesMemoryAuthPersistence } from '@/lib/firebase';
 import { useAuthStore } from '@/store/authStore';
 import { clearGuestId, getStoredGuestId, http } from '@/lib/api/http';
 import type { User } from '@/lib/types';
@@ -40,8 +40,12 @@ export default function AuthBootstrap() {
     setAuthReady(false);
 
     configurePrivateAuthPersistence()
-      .then(() => clearLegacyAuthStorage())
-      .catch(() => clearLegacyAuthStorage())
+      .then(() => {
+        if (usesMemoryAuthPersistence()) clearLegacyAuthStorage();
+      })
+      .catch(() => {
+        if (usesMemoryAuthPersistence()) clearLegacyAuthStorage();
+      })
       .finally(() => {
         if (!active) return;
 

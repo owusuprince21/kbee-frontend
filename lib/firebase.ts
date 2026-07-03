@@ -1,6 +1,7 @@
 // src/lib/firebase.ts
 import { getApp, getApps, initializeApp } from "firebase/app";
 import {
+  browserLocalPersistence,
   getAuth,
   GoogleAuthProvider,
   inMemoryPersistence,
@@ -25,9 +26,14 @@ const firebaseConfig = {
 const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const provider = new GoogleAuthProvider();
+const AUTH_PERSISTENCE = process.env.NEXT_PUBLIC_FIREBASE_AUTH_PERSISTENCE || "local";
+
+export function usesMemoryAuthPersistence() {
+  return AUTH_PERSISTENCE === "memory";
+}
 
 export async function configurePrivateAuthPersistence() {
-  await setPersistence(auth, inMemoryPersistence);
+  await setPersistence(auth, usesMemoryAuthPersistence() ? inMemoryPersistence : browserLocalPersistence);
 }
 
 export function clearLegacyAuthStorage() {
