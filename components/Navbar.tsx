@@ -107,7 +107,7 @@ export default function Navbar() {
                     priority
                   />
                 </span>
-                <span className="block whitespace-nowrap text-[13px] font-bold leading-none text-slate-950 sm:text-sm md:text-base lg:text-xl">
+                <span className="block whitespace-nowrap text-[15px] font-bold leading-none text-slate-950 sm:text-sm md:text-base lg:text-xl">
                   Kbee Computers
                 </span>
               </Link>
