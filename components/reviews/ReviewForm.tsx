@@ -350,7 +350,7 @@ export default function ReviewForm({ productId }: { productId: string | number }
           placeholder="Share your experience with this product..."
           rows={4}
           disabled={!canReview}
-          className="w-full rounded-lg border bg-white p-3 text-sm outline-none ring-0 focus:border-gray-300"
+          className="w-full rounded-lg border bg-white p-3 text-base outline-none ring-0 focus:border-gray-300 sm:text-sm"
         />
 
         <div className="mt-3">
