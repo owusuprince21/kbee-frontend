@@ -270,7 +270,7 @@ export default function CheckoutPage() {
 
   // load addresses + cart (use API, fall back to localStorage; if server empty and local exists → sync up)
   useEffect(() => {
-    if (!hasHydrated || (user && !authReady)) {
+    if (!hasHydrated || !authReady) {
       setLoadingCart(true);
       return;
     }
@@ -552,7 +552,7 @@ export default function CheckoutPage() {
   const handlePaystackCheckout = async (preferredChannel: 'mobile_money' | 'card') => {
     try {
       if (paymentLocked) return;
-      if (user && (!hasHydrated || !authReady)) throw new Error('Please wait while your account is prepared.');
+      if (!hasHydrated || !authReady) throw new Error('Please wait while your account is prepared.');
       if (!cart?.items?.length) throw new Error('Your cart is empty.');
       const checkoutAddressId = await ensureCheckoutAddress();
 

@@ -32,8 +32,10 @@ function CheckoutSuccessContent() {
     searchParams.get('trxref') ||
     searchParams.get('tx_ref') ||
     '';
-  const code = searchParams.get('code') || savedCode;
-  const receiptUrl = searchParams.get('receipt') || savedReceiptUrl;
+  const urlCode = searchParams.get('code') || '';
+  const urlReceipt = searchParams.get('receipt') || '';
+  const code = urlCode || (!reference ? savedCode : '');
+  const receiptUrl = urlReceipt || (!reference ? savedReceiptUrl : '');
   const codeLabel = code || (reference ? 'Confirming order code...' : 'Order code unavailable');
 
   const clearPaymentState = (orderCode?: string | null, receiptUrl?: string | null) => {
@@ -93,7 +95,7 @@ function CheckoutSuccessContent() {
   };
 
   useEffect(() => {
-    if (!reference || code || !hasHydrated || !authReady) return;
+    if (!reference || urlCode || !hasHydrated || !authReady) return;
     let cancelled = false;
 
     (async () => {
@@ -104,7 +106,7 @@ function CheckoutSuccessContent() {
     return () => {
       cancelled = true;
     };
-  }, [reference, code, hasHydrated, authReady, user]);
+  }, [reference, urlCode, hasHydrated, authReady, user]);
 
   if (verifying) {
     return (
