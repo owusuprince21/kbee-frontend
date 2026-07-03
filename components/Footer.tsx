@@ -22,6 +22,45 @@ const socialLinks = [
   { label: 'WhatsApp', href: 'https://wa.me/233248147215', icon: FaWhatsapp },
 ];
 
+const paymentMethods = [
+  { label: 'MTN MoMo', domain: 'mtn.com.gh' },
+  { label: 'Telecel MoMo', domain: 'telecel.co.zw' },
+  { label: 'AirtelTigo Money', domain: 'airtel.com' },
+  { label: 'Apple Pay', domain: 'apple.com' },
+  { label: 'Visa Card', domain: 'visa.com' },
+  { label: 'Mastercard', domain: 'mastercard.com' },
+];
+
+function brandfetchLogoUrl(domain: string) {
+  const clientId = process.env.NEXT_PUBLIC_BRANDFETCH_CLIENT_ID || '1idUldnzn2yFA0DsHrh';
+  if (!clientId) return '';
+
+  return `https://cdn.brandfetch.io/domain/${domain}/w/400/h/400/fallback/lettermark/type/icon?c=${encodeURIComponent(clientId)}`;
+}
+
+function PaymentMethodLogo({ label, domain }: { label: string; domain: string }) {
+  const logoUrl = brandfetchLogoUrl(domain);
+
+  return (
+    <div className="flex min-w-[108px] flex-col items-center gap-2">
+      <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border border-white/10 bg-white p-2 shadow-sm">
+      {logoUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={logoUrl}
+          alt={`${label} logo`}
+          loading="lazy"
+          className="h-full w-full rounded-full object-contain"
+        />
+      ) : (
+        <span className="text-center text-sm font-semibold text-slate-900">{label.slice(0, 1)}</span>
+      )}
+      </div>
+      <span className="max-w-[108px] truncate text-center text-xs font-medium text-gray-300">{label}</span>
+    </div>
+  );
+}
+
 export default function Footer() {
   const [categories, setCategories] = useState<Category[]>([]);
 
@@ -129,6 +168,25 @@ export default function Footer() {
             </ul>
           </div>
         </div>
+
+        <section className="border-t border-gray-800 py-8" aria-labelledby="payment-acceptance-heading">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+            <div className="max-w-md">
+              <h4 id="payment-acceptance-heading" className="text-lg font-semibold text-white">
+                Payment accepted
+              </h4>
+              <p className="mt-2 text-sm leading-6 text-gray-400">
+                Pay securely with mobile money and major card options at checkout.
+              </p>
+            </div>
+
+            <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:justify-end lg:overflow-visible lg:px-0">
+              {paymentMethods.map((method) => (
+                <PaymentMethodLogo key={method.label} label={method.label} domain={method.domain} />
+              ))}
+            </div>
+          </div>
+        </section>
 
         <div className="border-t border-gray-800 pt-8 text-center text-gray-400">
           <p>
