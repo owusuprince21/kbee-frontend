@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { Suspense } from 'react';
+import { Analytics } from '@vercel/analytics/next';
 
 import './globals.css';
 
@@ -101,6 +102,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           <Footer />
           <Toaster />
         </AppProviders>
+        <Analytics />
       </body>
     </html>
   );

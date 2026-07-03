@@ -112,13 +112,6 @@ export default function OrdersPage() {
     queryKey: ['orders', user?.id, pageUrl],
     queryFn: () => fetchOrders(pageUrl || undefined),
     enabled: hasHydrated && authReady && Boolean(user),
-    refetchInterval: (query) => {
-      const orders = query.state.data?.orders ?? [];
-      const needsRefresh = orders.some(o =>
-        ['pending', 'processing', 'unpaid', 'packaged'].includes(o.status?.toLowerCase?.() || '')
-      );
-      return needsRefresh ? 8000 : false;
-    },
     staleTime: 15_000,
   });
 
