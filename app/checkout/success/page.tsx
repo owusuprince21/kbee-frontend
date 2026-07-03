@@ -7,6 +7,7 @@ import { CheckCircle2, ReceiptText } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { http } from '@/lib/api/http';
+import { rememberOrderCode } from '@/lib/orderMemory';
 import { useCartStore } from '@/store/cartStore';
 import { useAuthStore } from '@/store/authStore';
 
@@ -43,7 +44,7 @@ function CheckoutSuccessContent() {
       useCartStore.getState().clearCart();
       window.dispatchEvent(new Event('cart:cleared'));
       window.dispatchEvent(new Event('cart:updated'));
-      if (orderCode) localStorage.setItem('kbee_last_order_code', orderCode);
+      rememberOrderCode(orderCode);
       if (receiptUrl) localStorage.setItem('kbee_last_receipt_url', receiptUrl);
     } catch {}
   };

@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { http, ApiError, type Paginated } from '@/lib/api/http';
+import { rememberOrderCode } from '@/lib/orderMemory';
 import { useAuthStore } from '@/store/authStore';
 import {
   getShippingQuote,
@@ -473,7 +474,7 @@ export default function CheckoutPage() {
     try {
       localStorage.removeItem('kbee_momo_tx_ref');
       localStorage.removeItem('kbee_card_tx_ref');
-      if (orderCode) localStorage.setItem('kbee_last_order_code', orderCode);
+      rememberOrderCode(orderCode);
       if (verification?.receipt_url) localStorage.setItem('kbee_last_receipt_url', verification.receipt_url);
     } catch {}
 
