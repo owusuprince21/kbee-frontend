@@ -43,6 +43,9 @@ async function getFirebaseIdentity() {
   if (typeof window === 'undefined') return null;
   try {
     const { auth } = await import('@/lib/firebase');
+    if (typeof (auth as any).authStateReady === 'function') {
+      await (auth as any).authStateReady();
+    }
     const user = auth.currentUser;
     if (!user) return null;
     return {

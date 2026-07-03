@@ -14,6 +14,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 
 import { http, ApiError, type Paginated } from '@/lib/api/http';
+import { getClaimOrderHeaders } from '@/lib/orderMemory';
 import { useAuthStore } from '@/store/authStore';
 import { auth, signOut } from '@/lib/firebase';
 
@@ -197,9 +198,10 @@ export default function ProfilePage() {
   }, [hasHydrated, authReady, user, router]);
 
   useEffect(() => {
-    if (!user) return;
+    if (!hasHydrated || !authReady || !user) return;
     let cancelled = false;
     const headers = buildFirebaseHeaders(user);
+    const orderHeaders = { ...headers, ...getClaimOrderHeaders() };
 
     // Orders
     (async () => {
@@ -207,7 +209,7 @@ export default function ProfilePage() {
         setLoadingOrders(true);
         const res = await http<Order[] | Paginated<Order>>(
           `/api/orders/?page_size=50&ordering=-created_at`,
-          { headers, allowGuest: false }
+          { headers: orderHeaders, allowGuest: false }
         );
         const list = unwrapList<Order>(res);
         if (!cancelled) {
@@ -257,7 +259,7 @@ export default function ProfilePage() {
     })();
 
     return () => { cancelled = true; };
-  }, [user, me.name, me.email, me.photo]);
+  }, [hasHydrated, authReady, user, me.name, me.email, me.photo]);
 
   if (!hasHydrated || !authReady || !user) return null;
 

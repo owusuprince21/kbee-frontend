@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { http, type Paginated } from '@/lib/api/http';
+import { getClaimOrderHeaders } from '@/lib/orderMemory';
 import { useAuthStore } from '@/store/authStore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -36,8 +37,6 @@ type OrdersResult = {
   prevUrl: string | null;
 };
 type AnyRec = Record<string, any>;
-const LAST_ORDER_CODE_KEY = 'kbee_last_order_code';
-const ORDER_CODES_KEY = 'kbee_order_codes';
 
 /* ---------- utils ---------- */
 const toNum = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : 0);
@@ -84,29 +83,6 @@ function unwrapList<T>(payload: unknown): T[] {
     return (rec.data as AnyRec).results as T[];
   }
   return [];
-}
-
-function getClaimOrderHeaders(): HeadersInit {
-  if (typeof window === 'undefined') return {};
-  try {
-    const codes = new Set<string>();
-    const lastCode = window.localStorage.getItem(LAST_ORDER_CODE_KEY);
-    if (lastCode) codes.add(lastCode);
-    const stored = JSON.parse(window.localStorage.getItem(ORDER_CODES_KEY) || '[]');
-    if (Array.isArray(stored)) {
-      stored.forEach((code) => {
-        if (code) codes.add(String(code));
-      });
-    }
-    const value = Array.from(codes)
-      .map((code) => code.trim())
-      .filter(Boolean)
-      .slice(0, 20)
-      .join(',');
-    return value ? { 'X-Claim-Order-Codes': value } : {};
-  } catch {
-    return {};
-  }
 }
 
 async function fetchOrders(url?: string): Promise<OrdersResult> {
