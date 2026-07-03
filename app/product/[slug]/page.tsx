@@ -31,6 +31,13 @@ import {
   DialogTitle,
   DialogClose,
 } from '@/components/ui/dialog';
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from '@/components/ui/carousel';
 
 import type { Product } from '@/lib/types';
 import { getProduct, listProducts } from '@/lib/api/products';
@@ -792,11 +799,20 @@ export default function ProductDetailPage() {
               View shop
             </Link>
           </div>
-          <div className="grid auto-cols-[calc((100%_-_1rem)_/_2)] grid-flow-col gap-4 overflow-x-auto pb-3 lg:auto-cols-[calc((100%_-_4rem)_/_5)]">
-            {related.map((item) => (
-              <ProductCard key={item.id} product={item} />
-            ))}
-          </div>
+          <Carousel opts={{ align: 'start', loop: related.length > 2 }} className="px-1">
+            <CarouselContent className="-ml-3 pb-3 sm:-ml-4">
+              {related.map((item) => (
+                <CarouselItem
+                  key={item.id}
+                  className="basis-[78%] pl-3 min-[430px]:basis-[58%] sm:basis-1/2 sm:pl-4 md:basis-1/3 lg:basis-1/4 xl:basis-1/5"
+                >
+                  <ProductCard product={item} />
+                </CarouselItem>
+              ))}
+            </CarouselContent>
+            <CarouselPrevious className="left-1 hidden border-slate-200 bg-white shadow-sm hover:bg-slate-50 sm:inline-flex" />
+            <CarouselNext className="right-1 hidden border-slate-200 bg-white shadow-sm hover:bg-slate-50 sm:inline-flex" />
+          </Carousel>
         </section>
       ) : null}
 

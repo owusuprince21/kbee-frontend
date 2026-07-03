@@ -38,6 +38,18 @@ async function waitForFirebaseAuthRestore() {
   }
 }
 
+function isLikelyMobileClient() {
+  if (typeof window === 'undefined') return false;
+  return (
+    window.matchMedia('(max-width: 767px)').matches ||
+    /Android|iPhone|iPad|iPod|Mobile/i.test(window.navigator.userAgent)
+  );
+}
+
+function sleep(ms: number) {
+  return new Promise((resolve) => window.setTimeout(resolve, ms));
+}
+
 export default function AuthBootstrap() {
   const { hasHydrated, setUser, setToken, setAuthReady } = useAuthStore();
 
@@ -73,11 +85,27 @@ export default function AuthBootstrap() {
         clearGuestId();
       } catch {
         if (!active) return;
-        setUser(null);
+        if (isLikelyMobileClient() && useAuthStore.getState().user) {
+          setUser(useAuthStore.getState().user);
+        } else {
+          setUser(null);
+        }
         setToken(null);
       } finally {
         if (active) setAuthReady(true);
       }
+    };
+
+    const waitForMobileFirebaseUser = async () => {
+      if (!isLikelyMobileClient()) return auth.currentUser;
+
+      for (let attempt = 0; attempt < 12; attempt += 1) {
+        await waitForFirebaseAuthRestore();
+        if (auth.currentUser) return auth.currentUser;
+        await sleep(250);
+      }
+
+      return auth.currentUser;
     };
 
     configurePrivateAuthPersistence()
@@ -92,16 +120,22 @@ export default function AuthBootstrap() {
         if (!active) return;
 
         unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
-          if (!firebaseUser) {
+          const restoredUser = firebaseUser || await waitForMobileFirebaseUser();
+
+          if (!restoredUser) {
             await restoreBackendSession();
             return;
           }
 
           try {
-            await syncCurrentFirebaseUser(firebaseUser);
+            await syncCurrentFirebaseUser(restoredUser);
           } catch {
             if (!active) return;
-            setUser(null);
+            if (isLikelyMobileClient() && useAuthStore.getState().user) {
+              setUser(useAuthStore.getState().user);
+            } else {
+              setUser(null);
+            }
             setToken(null);
             setAuthReady(true);
           }

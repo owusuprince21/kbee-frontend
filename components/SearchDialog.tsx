@@ -69,7 +69,7 @@ export default function SearchDialog({ open, onOpenChange }: Props) {
         hideClose
         className="
           p-0 overflow-hidden rounded-xl
-          w-[86vw] max-w-[86vw]
+          w-[94vw] max-w-[94vw]
           sm:w-[92vw] sm:max-w-[min(1100px,92vw)]
         "
       >
@@ -83,7 +83,7 @@ export default function SearchDialog({ open, onOpenChange }: Props) {
           <div className="sticky top-0 z-10 border-b bg-white">
             <div className="flex items-center justify-between p-3 sm:p-4">
               {/* Make the input a bit narrower & shorter on mobile */}
-              <div className="relative w-full max-w-[78vw] sm:max-w-none">
+              <div className="relative min-w-0 flex-1">
                 <Input
                   autoFocus
                   placeholder="Type anything to search…"
@@ -91,7 +91,7 @@ export default function SearchDialog({ open, onOpenChange }: Props) {
                   onChange={(e) => setQuery(e.target.value)}
                   onKeyDown={(e) => e.key === 'Enter' && submitFullSearch()}
                   className="
-                    h-10 text-sm pl-3
+                    h-11 pl-3 text-base
                     sm:h-12 sm:text-base sm:pl-4
                   "
                 />
@@ -154,25 +154,25 @@ export default function SearchDialog({ open, onOpenChange }: Props) {
                         className="flex items-center gap-3 rounded-lg p-2 transition-colors hover:bg-gray-50 sm:gap-4"
                         onClick={() => onOpenChange(false)}
                       >
-                        <div className="relative h-12 w-12 overflow-hidden rounded-lg bg-gray-100 sm:h-16 sm:w-16">
+                        <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-gray-100 sm:h-16 sm:w-16">
                           <Image src={cover} alt={p.name} fill sizes="(max-width: 640px) 48px, 64px" className="object-contain" />
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-[15px] font-semibold text-slate-900 sm:text-[17px]">
                             {p.name}
                           </p>
-                          <div className="mt-0.5 flex items-center gap-2 sm:mt-1">
+                          <div className="mt-0.5 flex min-w-0 items-center gap-2 sm:mt-1">
                             {hasDisc ? (
                               <>
-                                <span className="text-xs text-gray-400 line-through sm:text-sm">
+                                <span className="min-w-0 truncate text-xs text-gray-400 line-through sm:text-sm">
                                   {formatGHS(price)}
                                 </span>
-                                <span className="text-sm font-semibold text-slate-900 sm:text-base">
+                                <span className="min-w-0 truncate text-sm font-semibold text-slate-900 sm:text-base">
                                   {formatGHS(d!)}
                                 </span>
                               </>
                             ) : (
-                              <span className="text-sm font-semibold text-slate-900 sm:text-base">
+                              <span className="min-w-0 truncate text-sm font-semibold text-slate-900 sm:text-base">
                                 {formatGHS(price)}
                               </span>
                             )}
