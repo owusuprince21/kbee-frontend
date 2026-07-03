@@ -63,6 +63,8 @@ export function clearLegacyAuthStorage() {
 export function toSafeUser(firebaseUser: FirebaseUser) {
   return {
     id: firebaseUser.uid,
+    uid: firebaseUser.uid,
+    firebase_uid: firebaseUser.uid,
     email: firebaseUser.email || "",
     displayName: firebaseUser.displayName || "",
     photoURL: firebaseUser.photoURL || "",

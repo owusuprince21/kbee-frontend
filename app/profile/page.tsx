@@ -29,7 +29,7 @@ function extractUserIdentity(u: unknown): {
   photo: string | null;
 } {
   const anyU = (u || {}) as AnyRec;
-  const uid = anyU.uid ?? anyU.id ?? anyU.firebase_uid ?? null;
+  const uid = anyU.uid ?? anyU.firebase_uid ?? anyU.id ?? null;
   const email = anyU.email ?? null;
   const name = anyU.displayName ?? anyU.full_name ?? anyU.name ?? null;
   const photo = anyU.photoURL ?? anyU.photo_url ?? null;
@@ -230,7 +230,7 @@ export default function ProfilePage() {
     (async () => {
       try {
         setLoadingAddresses(true);
-        const res = await http<Address[] | Paginated<Address>>(`/api/addresses/`, { headers });
+        const res = await http<Address[] | Paginated<Address>>(`/api/addresses/`, { headers, allowGuest: false });
         const list = unwrapList<Address>(res);
         if (!cancelled) setAddresses(list);
       } catch {
@@ -243,7 +243,7 @@ export default function ProfilePage() {
     // Account (merged customer + phone/bio)
     (async () => {
       try {
-        const res = await http<any>(`/api/customers/me/`, { headers }).catch(() => null);
+        const res = await http<any>(`/api/customers/me/`, { headers, allowGuest: false }).catch(() => null);
         if (!cancelled && res) {
           setAccount({
             full_name: valueOrFallback(res.full_name, me.name),
@@ -284,7 +284,7 @@ export default function ProfilePage() {
     try {
       setSavingAccount(true);
       const headers = buildFirebaseHeaders(user);
-      const saved = await http<any>(`/api/customers/me/`, { method: 'PATCH', headers, body: account });
+      const saved = await http<any>(`/api/customers/me/`, { method: 'PATCH', headers, allowGuest: false, body: account });
       setAccount((a) => ({
         ...a,
         full_name: valueOrFallback(saved?.full_name, a.full_name),
@@ -321,6 +321,7 @@ export default function ProfilePage() {
       const created = await http<Address>(`/api/addresses/`, {
         method: 'POST',
         headers,
+        allowGuest: false,
         body: {
           ...addrForm,
           line1: String(addrForm.line1).trim(),
@@ -379,6 +380,7 @@ export default function ProfilePage() {
       const updated = await http<Address>(`/api/addresses/${editingAddressId}/`, {
         method: 'PATCH',
         headers,
+        allowGuest: false,
         body: {
           ...addrForm,
           line1: String(addrForm.line1).trim(),
@@ -409,7 +411,7 @@ export default function ProfilePage() {
   const setDefaultAddress = async (id: number | string) => {
     try {
       const headers = buildFirebaseHeaders(user);
-      await http(`/api/addresses/${id}/`, { method: 'PATCH', headers, body: { is_default: true } });
+      await http(`/api/addresses/${id}/`, { method: 'PATCH', headers, allowGuest: false, body: { is_default: true } });
       setAddresses(prev => prev.map(a => ({ ...a, is_default: a.id === id })));
       toast.success('Default address updated.');
     } catch (err) {
@@ -424,7 +426,7 @@ export default function ProfilePage() {
   const deleteAddress = async (id: number | string) => {
     try {
       const headers = buildFirebaseHeaders(user);
-      await http(`/api/addresses/${id}/`, { method: 'DELETE', headers });
+      await http(`/api/addresses/${id}/`, { method: 'DELETE', headers, allowGuest: false });
       setAddresses(prev => prev.filter(a => a.id !== id));
       toast.success('Address removed.');
     } catch (err) {

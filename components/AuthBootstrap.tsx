@@ -7,8 +7,11 @@ import { clearGuestId, getStoredGuestId, http } from '@/lib/api/http';
 import type { User } from '@/lib/types';
 
 function userFromCustomer(customer: any): User {
+  const firebaseUid = customer.firebase_uid || '';
   return {
-    id: `customer:${customer.id}`,
+    id: firebaseUid || `customer:${customer.id}`,
+    uid: firebaseUid || undefined,
+    firebase_uid: firebaseUid || undefined,
     email: customer.email || '',
     displayName: customer.full_name || '',
     photoURL: customer.photo_url || '',
@@ -63,16 +66,14 @@ export default function AuthBootstrap() {
 
     const restoreBackendSession = async () => {
       try {
-        const sessionCustomer = await http('/api/customers/session/');
+        const sessionCustomer = await http('/api/customers/session/', { allowGuest: false });
         if (!active) return;
         setUser(userFromCustomer(sessionCustomer));
         setToken(null);
         clearGuestId();
       } catch {
         if (!active) return;
-        // Keep the persisted visual state, but protected requests will wait for
-        // Firebase/http auth restoration before sending bearer-backed calls.
-        setUser(useAuthStore.getState().user);
+        setUser(null);
         setToken(null);
       } finally {
         if (active) setAuthReady(true);

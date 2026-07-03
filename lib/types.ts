@@ -47,6 +47,8 @@ export interface WishlistItem {
 
 export interface User {
   id: string;
+  uid?: string;
+  firebase_uid?: string;
   email: string;
   displayName: string;
   photoURL: string;

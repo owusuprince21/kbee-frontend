@@ -38,8 +38,12 @@ function mapFirebaseError(code?: string) {
 }
 
 function userFromCustomer(customer: any): User {
+  const firebaseUid = customer.firebase_uid || '';
+
   return {
-    id: `customer:${customer.id}`,
+    id: firebaseUid || `customer:${customer.id}`,
+    uid: firebaseUid || undefined,
+    firebase_uid: firebaseUid || undefined,
     email: customer.email || '',
     displayName: customer.full_name || '',
     photoURL: customer.photo_url || '',
