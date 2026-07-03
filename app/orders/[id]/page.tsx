@@ -9,27 +9,6 @@ import { http } from '@/lib/api/http';
 import { useAuthStore } from '@/store/authStore';
 import { Button } from '@/components/ui/button';
 
-/* ---------- identity helpers (same pattern as checkout) ---------- */
-type AnyRec = Record<string, any>;
-function extractUserIdentity(u: unknown) {
-  const anyU = (u || {}) as AnyRec;
-  const uid = anyU.uid ?? anyU.id ?? anyU.firebase_uid ?? null;
-  const email = anyU.email ?? null;
-  const name = anyU.displayName ?? anyU.full_name ?? anyU.name ?? null;
-  const photo = anyU.photoURL ?? anyU.photo_url ?? null;
-  return { uid, email, name, photo };
-}
-function buildFirebaseHeaders(user: unknown): HeadersInit {
-  const { uid, email, name, photo } = extractUserIdentity(user);
-  const h: Record<string, string> = {};
-  const firebaseUid = uid == null ? '' : String(uid);
-  if (firebaseUid && !firebaseUid.startsWith('customer:')) h['X-Firebase-UID'] = firebaseUid;
-  if (email) h['X-User-Email'] = String(email);
-  if (name) h['X-User-Name'] = String(name);
-  if (photo) h['X-User-Photo'] = String(photo);
-  return h;
-}
-
 /* ---------- types ---------- */
 type OrderItem = {
   id?: number | string;
@@ -167,10 +146,9 @@ export default function OrderDetailPage() {
     setLoading(true);
     setFetchErr(null);
     try {
-      const headers = buildFirebaseHeaders(user);
       const res = await http<Order>(
         `/api/orders/${encodeURIComponent(idOrCode)}/`,
-        { headers }
+        { allowGuest: false }
       );
       setOrder(res);
     } catch (e: any) {

@@ -207,7 +207,7 @@ export default function ProfilePage() {
         setLoadingOrders(true);
         const res = await http<Order[] | Paginated<Order>>(
           `/api/orders/?page_size=50&ordering=-created_at`,
-          { headers }
+          { headers, allowGuest: false }
         );
         const list = unwrapList<Order>(res);
         if (!cancelled) {

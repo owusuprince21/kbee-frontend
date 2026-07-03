@@ -85,7 +85,7 @@ function unwrapList<T>(payload: unknown): T[] {
 }
 
 async function fetchOrders(url?: string): Promise<OrdersResult> {
-  const res = await http<Order[] | Paginated<Order>>(url || '/api/orders/');
+  const res = await http<Order[] | Paginated<Order>>(url || '/api/orders/', { allowGuest: false });
   const list = unwrapList<Order>(res);
 
   return {
