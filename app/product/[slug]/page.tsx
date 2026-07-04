@@ -466,7 +466,7 @@ export default function ProductDetailPage() {
   const handleWishlist = async () => {
     if (!product || !inStock) return;
     try {
-      await addToWishlist.mutateAsync(product.id);
+      await addToWishlist.mutateAsync({ productId: product.id, product });
       toast.success('Saved to wishlist.');
     } catch (err: any) {
       toast.error(err?.data?.detail || 'Could not save to wishlist.');

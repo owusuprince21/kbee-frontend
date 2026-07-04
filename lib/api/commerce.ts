@@ -3,6 +3,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { http, type Paginated } from './http';
 import { useAuthStore } from '@/store/authStore';
+import { useWishlistStore } from '@/store/wishlistStore';
+import type { Product } from '@/lib/types';
 
 export type ApiCartItem = {
   id: number;
@@ -105,13 +107,35 @@ export function useAddToWishlistMutation() {
   const { user } = useAuthStore();
   const allowGuest = !user;
   return useMutation({
-    mutationFn: (productId: number) =>
-      http<ApiWishlistItem>('/api/wishlist/', {
-        method: 'POST',
-        allowGuest,
-        body: { product_id: productId },
-      }),
-    onSuccess: () => {
+    mutationFn: async (input: number | { productId: number; product?: Product }) => {
+      const productId = typeof input === 'number' ? input : input.productId;
+      const product = typeof input === 'number' ? undefined : input.product;
+
+      if (allowGuest && product) {
+        useWishlistStore.getState().addItem(product);
+      }
+
+      try {
+        return await http<ApiWishlistItem>('/api/wishlist/', {
+          method: 'POST',
+          allowGuest,
+          body: { product_id: productId },
+        });
+      } catch (err) {
+        if (allowGuest && product) {
+          return {
+            id: Date.now(),
+            product,
+            added_at: new Date().toISOString(),
+          } as ApiWishlistItem;
+        }
+        throw err;
+      }
+    },
+    onSuccess: (_item, input) => {
+      if (allowGuest && typeof input !== 'number' && input.product) {
+        useWishlistStore.getState().addItem(input.product);
+      }
       qc.invalidateQueries({ queryKey: commerceKeys.wishlist });
       window.dispatchEvent(new Event('wishlist:updated'));
     },
