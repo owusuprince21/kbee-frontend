@@ -42,21 +42,23 @@ function PaymentMethodLogo({ label, domain }: { label: string; domain: string })
   const logoUrl = brandfetchLogoUrl(domain);
 
   return (
-    <div className="flex min-w-[108px] flex-col items-center gap-2">
-      <div className="flex h-16 w-16 items-center justify-center overflow-hidden rounded-full border border-white/10 bg-white p-2 shadow-sm">
-      {logoUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={logoUrl}
-          alt={`${label} logo`}
-          loading="lazy"
-          className="h-full w-full rounded-full object-contain"
-        />
-      ) : (
-        <span className="text-center text-sm font-semibold text-slate-900">{label.slice(0, 1)}</span>
-      )}
+    <div className="flex min-w-0 flex-col items-center gap-2 lg:min-w-[108px]">
+      <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full border border-white/10 bg-white p-1.5 shadow-sm sm:h-14 sm:w-14 lg:h-16 lg:w-16 lg:p-2">
+        {logoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={logoUrl}
+            alt={`${label} logo`}
+            loading="lazy"
+            className="h-full w-full rounded-full object-contain"
+          />
+        ) : (
+          <span className="text-center text-sm font-semibold text-slate-900">{label.slice(0, 1)}</span>
+        )}
       </div>
-      <span className="max-w-[108px] truncate text-center text-xs font-medium text-gray-300">{label}</span>
+      <span className="w-full max-w-[92px] truncate text-center text-[11px] font-medium leading-tight text-gray-300 sm:max-w-[108px] sm:text-xs">
+        {label}
+      </span>
     </div>
   );
 }
@@ -180,7 +182,7 @@ export default function Footer() {
               </p>
             </div>
 
-            <div className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1 lg:mx-0 lg:flex-wrap lg:justify-end lg:overflow-visible lg:px-0">
+            <div className="grid grid-cols-3 gap-x-3 gap-y-5 sm:gap-x-4 lg:flex lg:flex-wrap lg:justify-end lg:gap-3">
               {paymentMethods.map((method) => (
                 <PaymentMethodLogo key={method.label} label={method.label} domain={method.domain} />
               ))}
