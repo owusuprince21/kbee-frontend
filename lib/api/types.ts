@@ -10,11 +10,17 @@ export type Review = {
   created_at: string;
 };
 
-export type HeroItem = {
-  id: number;
-  product: Product;      // populated product
-  order: number;
-  is_active: boolean;
+/** Homepage hero slide from /api/hero/: a featured product or a promo banner. */
+export type HeroSlide = {
+  id: number | string;
+  kind: 'product' | 'promo';
+  title: string;
+  subtitle?: string | null;
+  image_url?: string | null;
+  cta_label: string;
+  cta_href: string;
+  price?: string | number | null;
+  discount_price?: string | number | null;
 };
 
 

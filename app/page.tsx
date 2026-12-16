@@ -20,6 +20,8 @@ import type { Product } from '@/lib/types';
 import { listProducts } from '@/lib/api/products';
 import { listCategories, type Category as ApiCategory } from '@/lib/api/categories';
 import { http } from '@/lib/api/http';
+import { getHeroSlides, productToSlide } from '@/lib/api/hero';
+import type { HeroSlide } from '@/lib/api/types';
 import { listHotItems, type HotItemAPI } from '@/lib/api/hotItems';
 
 type ReviewApi = {
@@ -53,6 +55,7 @@ const HOME_QUERY_KEY = ['home', 'landing'] as const;
 const HOME_STALE_TIME = 0;
 
 type HomeData = {
+  heroSlides: HeroSlide[];
   heroProducts: Product[];
   newArrivals: Product[];
   bestSelling: Product[];
@@ -102,6 +105,7 @@ async function fetchHomeData(): Promise<HomeData> {
     catsRes,
     reviewsRes,
     hotItemsRes,
+    heroSlidesRes,
   ] = await Promise.all([
     listProducts({ page_size: 8, ordering: '-updated_at' }),
     listProducts({ page_size: 12, ordering: '-created_at', ...({ is_new_arrival: true } as any) }),
@@ -109,6 +113,7 @@ async function fetchHomeData(): Promise<HomeData> {
     listCategories(),
     http<any>(REVIEWS_ENDPOINT).catch(() => ({ results: [] })),
     listHotItems('active'),
+    getHeroSlides().catch(() => [] as HeroSlide[]),
   ]);
 
   const heroProducts = heroRes.results ?? (heroRes as any as Product[]) ?? [];
@@ -116,7 +121,14 @@ async function fetchHomeData(): Promise<HomeData> {
   const bestList = bestRes.results?.length ? bestRes.results : heroProducts;
   const hotItems = Array.isArray(hotItemsRes) ? hotItemsRes.filter(h => h.is_running !== false) : [];
 
+  // Banners from the admin; if none are set up, feature products (featured first).
+  const featured = heroProducts.filter((p: any) => p?.is_featured);
+  const heroSlides = heroSlidesRes.length
+    ? heroSlidesRes
+    : (featured.length ? featured : heroProducts).map(productToSlide);
+
   return {
+    heroSlides,
     heroProducts,
     newArrivals: arrivalsList.slice(0, 12),
     bestSelling: bestList.slice(0, 12),
@@ -147,6 +159,7 @@ export default function Home() {
   }, [homeQuery.error, homeQuery.isError]);
 
   const homeData: HomeData = mounted && homeQuery.data ? homeQuery.data : {
+    heroSlides: [],
     heroProducts: [],
     newArrivals: [],
     bestSelling: [],
@@ -156,6 +169,7 @@ export default function Home() {
   };
 
   const {
+    heroSlides = [],
     heroProducts = [],
     newArrivals = [],
     bestSelling = [],
@@ -166,7 +180,7 @@ export default function Home() {
 
   return (
     <main>
-      <HeroCarousel products={heroProducts} />
+      <HeroCarousel slides={heroSlides} />
       <PromoFlex />
       <ServicesBar />
 
