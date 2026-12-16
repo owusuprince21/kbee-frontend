@@ -1,0 +1,23 @@
+node_modules
+.next
+out
+build
+coverage
+.git
+.gitignore
+.vercel
+.DS_Store
+**/.DS_Store
+*.tsbuildinfo
+npm-debug.log*
+
+# Local env files must not leak into the image; use build args instead.
+.env
+.env*.local
+.env.development*
+.env.production*
+
+Dockerfile
+.dockerignore
+*.md
+!public/**/*.md

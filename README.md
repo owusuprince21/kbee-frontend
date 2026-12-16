@@ -52,7 +52,7 @@ A professional e-commerce website for Kbee Computers, selling UK used and new la
 
 1. Install dependencies:
 ```bash
-npm install
+pnpm install
 ```
 
 2. Set up environment variables:
@@ -72,7 +72,7 @@ NEXT_PUBLIC_FIREBASE_APP_ID=your_firebase_app_id
 
 3. Run the development server:
 ```bash
-npm run dev
+pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
@@ -156,8 +156,8 @@ Expected API endpoints:
 ## Build for Production
 
 ```bash
-npm run build
-npm run start
+pnpm build
+pnpm start
 ```
 
 ## License

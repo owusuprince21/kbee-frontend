@@ -11,7 +11,6 @@ import { Button } from '@/components/ui/button';
 import { formatGHS } from '@/lib/currencyformat';
 
 import { useAuthStore } from '@/store/authStore';
-import { useCartStore } from '@/store/cartStore';
 import { useWishlistStore } from '@/store/wishlistStore';
 import { http, type Paginated } from '@/lib/api/http';
 import { commerceKeys } from '@/lib/api/commerce';
@@ -39,7 +38,6 @@ export default function WishlistPage() {
 
   // local-store fallbacks (guest mode)
   const localWishlist = useWishlistStore();
-  const addToCartLocal = useCartStore((s) => s.addItem);
 
   // server-driven state
   const [loading, setLoading] = useState(true);
@@ -95,15 +93,9 @@ export default function WishlistPage() {
 
   const handleAddToCart = async (product: UiProduct) => {
     try {
-      if (!isSignedIn) {
-        addToCartLocal(product as any);
-        toast.message('Added locally. Sign in to sync your cart.');
-        window.dispatchEvent(new Event('cart:updated'));
-        return;
-      }
       const cart = await http('/api/cart/add_item/', {
         method: 'POST',
-        allowGuest: false,
+        allowGuest: allowGuestRequests,
         body: { product_id: product.id, quantity: 1 },
       });
       queryClient.setQueriesData({ queryKey: commerceKeys.cart }, cart);

@@ -47,13 +47,13 @@ NEXT_PUBLIC_FIREBASE_APP_ID=your_actual_app_id
 
 ```bash
 cd frontend
-npm install
+pnpm install
 ```
 
 ### Step 3: Run Development Server
 
 ```bash
-npm run dev
+pnpm dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000) in your browser.
@@ -71,8 +71,8 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 ### Build for Production
 
 ```bash
-npm run build
-npm run start
+pnpm build
+pnpm start
 ```
 
 ## Backend Setup (TO BE DONE)
@@ -196,7 +196,7 @@ CORS_ALLOWED_ORIGINS=http://localhost:3000
 - **Solution**: Make sure you've updated `.env.local` with valid Firebase credentials
 
 **Issue**: "Module not found"
-- **Solution**: Run `npm install` in the frontend directory
+- **Solution**: Run `pnpm install` in the frontend directory
 
 **Issue**: Images not loading
 - **Solution**: Check your internet connection (using Pexels CDN)

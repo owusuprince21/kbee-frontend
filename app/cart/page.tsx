@@ -76,6 +76,31 @@ function stockLimit(product?: ServerProduct) {
   return Number.isFinite(stock) && stock > 0 ? Math.floor(stock) : 0;
 }
 
+function localItemsToServerCart(items: ReturnType<typeof useCartStore.getState>['items']): ServerCart {
+  return {
+    ...emptyCart,
+    items: items.map((item) => ({
+      id: Number(item.id),
+      product: item.product as unknown as ServerProduct,
+      quantity: Number(item.quantity || 1),
+      unit_price:
+        item.product.discount_price != null && Number(item.product.discount_price) < Number(item.product.price)
+          ? item.product.discount_price
+          : item.product.price,
+      added_at: new Date().toISOString(),
+    })),
+    subtotal: items
+      .reduce((sum, item) => {
+        const unit =
+          item.product.discount_price != null && Number(item.product.discount_price) < Number(item.product.price)
+            ? Number(item.product.discount_price)
+            : Number(item.product.price || 0);
+        return sum + unit * Number(item.quantity || 1);
+      }, 0)
+      .toFixed(2),
+  };
+}
+
 export default function CartPage() {
   const { user, hasHydrated, authReady } = useAuthStore();
   const localCart = useCartStore();
@@ -131,7 +156,7 @@ export default function CartPage() {
             method: 'POST',
             headers,
             allowGuest: allowGuestRequests,
-            body: { product: productId, quantity: qty },
+            body: { product_id: productId, quantity: qty },
           });
         }
       }
@@ -140,8 +165,9 @@ export default function CartPage() {
       localCart.clearCart();
       try { localStorage.removeItem('cart-storage'); } catch {}
       window.dispatchEvent(new Event('cart:updated'));
-      toast.success('Cart synced to your account.');
+      toast.success(user ? 'Cart synced to your account.' : 'Cart synced.');
     } catch {
+      publishCart(localItemsToServerCart(items));
       toast.error('Could not sync your cart. Still showing local items.');
     } finally {
       setSyncing(false);
@@ -157,7 +183,7 @@ export default function CartPage() {
       setLoading(true);
       try {
         await fetchServerCart();
-        if (user) await migrateLocalToServer();
+        await migrateLocalToServer();
         await fetchServerCart();
       } catch {
         publishCart(emptyCart);

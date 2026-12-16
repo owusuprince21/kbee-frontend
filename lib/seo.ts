@@ -5,7 +5,7 @@ export const siteUrl = (
 ).replace(/\/$/, '');
 
 export const apiBaseUrl = (
-  process.env.NEXT_PUBLIC_API_BASE_URL || 'https://kbee-backend.onrender.com'
+  process.env.NEXT_PUBLIC_API_BASE_URL || 'https://kbeecomputersapi.duckdns.org'
 ).replace(/\/$/, '');
 
 export const apiUrl = (
