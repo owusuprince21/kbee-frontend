@@ -53,6 +53,22 @@ ENV NEXT_PUBLIC_API_BASE_URL=$NEXT_PUBLIC_API_BASE_URL \
     NEXT_TELEMETRY_DISABLED=1 \
     NODE_ENV=production
 
+# Fail fast with a clear message if required build args were not passed
+# (Firebase otherwise crashes the build with "auth/invalid-api-key").
+RUN missing=""; \
+    for v in NEXT_PUBLIC_API_BASE_URL NEXT_PUBLIC_SITE_URL \
+             NEXT_PUBLIC_FIREBASE_API_KEY NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN \
+             NEXT_PUBLIC_FIREBASE_PROJECT_ID NEXT_PUBLIC_FIREBASE_APP_ID; do \
+      eval "val=\${$v:-}"; [ -n "$val" ] || missing="$missing $v"; \
+    done; \
+    if [ -n "$missing" ]; then \
+      echo "ERROR: missing build arguments:$missing"; \
+      echo "Set them as BUILD-TIME ARGUMENTS (docker --build-arg), e.g. in Dokploy:"; \
+      echo "  Application -> Environment -> Build-time Arguments, then redeploy."; \
+      exit 1; \
+    fi; \
+    echo "Build args OK (API: $NEXT_PUBLIC_API_BASE_URL, Firebase project: $NEXT_PUBLIC_FIREBASE_PROJECT_ID)"
+
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 RUN pnpm build
