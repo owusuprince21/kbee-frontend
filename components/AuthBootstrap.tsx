@@ -1,7 +1,7 @@
 'use client';
 import { useEffect } from 'react';
 import { onAuthStateChanged, type User as FirebaseUser } from 'firebase/auth';
-import { auth, clearLegacyAuthStorage, configurePrivateAuthPersistence, usesMemoryAuthPersistence } from '@/lib/firebase';
+import { auth, clearLegacyAuthStorage, configurePrivateAuthPersistence, isUnverifiedPasswordUser, usesMemoryAuthPersistence } from '@/lib/firebase';
 import { useAuthStore } from '@/store/authStore';
 import { clearGuestId, http } from '@/lib/api/http';
 import { syncCustomer } from '@/lib/customerSync';
@@ -103,6 +103,15 @@ export default function AuthBootstrap() {
 
         unsubscribe = onAuthStateChanged(auth, async (firebaseUser) => {
           const restoredUser = firebaseUser || await waitForMobileFirebaseUser();
+
+          // Email/password account that hasn't confirmed its address: not signed in.
+          if (isUnverifiedPasswordUser(restoredUser)) {
+            if (!active) return;
+            setUser(null);
+            setToken(null);
+            setAuthReady(true);
+            return;
+          }
 
           if (!restoredUser) {
             await restoreBackendSession();

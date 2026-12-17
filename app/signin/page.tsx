@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { createUserWithEmailAndPassword, signInWithEmailAndPassword, type User as FirebaseUser } from 'firebase/auth';
-import { Check, Eye, EyeOff, Loader2, Lock, Mail, PackageCheck, ShieldCheck, User as UserIcon, Zap } from 'lucide-react';
+import { Check, Eye, EyeOff, Loader2, Lock, Mail, MailCheck, PackageCheck, ShieldCheck, User as UserIcon, Zap } from 'lucide-react';
 import { toast } from 'sonner';
 
 import {
@@ -14,14 +14,14 @@ import {
   configurePrivateAuthPersistence,
   getRedirectResultOnce,
   provider,
-  sendEmailVerification,
+  isUnverifiedPasswordUser,
   sendPasswordResetEmail,
   signInWithPopup,
   signInWithRedirect,
   signOut,
   updateProfile,
 } from '@/lib/firebase';
-import { clearGuestId } from '@/lib/api/http';
+import { clearGuestId, http } from '@/lib/api/http';
 import { useAuthStore } from '@/store/authStore';
 import { useHydrated } from '@/hooks/useHydrated';
 import { GOOGLE_PENDING_KEY, syncCustomer } from '@/lib/customerSync';
@@ -152,9 +152,14 @@ function SignInInner() {
   const [busy, setBusy] = useState<null | 'email' | 'google' | 'reset' | 'finishing'>(null);
   const [initializing, setInitializing] = useState(true);
   const [showPw, setShowPw] = useState(false);
-  const [form, setForm] = useState({ name: '', email: '', password: '' });
+  const [form, setForm] = useState(() => ({ name: '', email: searchParams.get('email') || '', password: '' }));
   const [errors, setErrors] = useState<{ name?: string; email?: string; password?: string; form?: string }>({});
   const [resetSent, setResetSent] = useState(false);
+  // "check your inbox" screen after sign-up, or when an unverified account tries to sign in
+  const [verifyFor, setVerifyFor] = useState<null | { email: string; reason: 'signup' | 'signin' }>(null);
+  const [resend, setResend] = useState<{ state: 'idle' | 'sending' | 'sent' | 'error'; message?: string; until?: number }>({ state: 'idle' });
+  const [now, setNow] = useState(() => Date.now());
+  const verifiedNotice = searchParams.get('verified') === '1';
   const hydrated = useHydrated();
 
   const set = (k: 'name' | 'email' | 'password') => (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -201,7 +206,7 @@ function SignInInner() {
         if (!active) return;
         if (result?.user) {
           await finishSignIn(result.user);
-        } else if (auth.currentUser && !useAuthStore.getState().user) {
+        } else if (auth.currentUser && !useAuthStore.getState().user && !isUnverifiedPasswordUser(auth.currentUser)) {
           // Firebase restored the session but the store doesn't know yet (e.g. result already consumed)
           await finishSignIn(auth.currentUser);
         }
@@ -264,10 +269,21 @@ function SignInInner() {
       if (mode === 'signup') {
         const cred = await createUserWithEmailAndPassword(auth, email, form.password);
         await updateProfile(cred.user, { displayName: form.name.trim() }).catch(() => {});
-        sendEmailVerification(cred.user).catch(() => {}); // best effort; never blocks sign-up
-        await finishSignIn(cred.user);
+        // The account stays signed out until the email is confirmed.
+        await signOut(auth).catch(() => {});
+        await sendVerification(email);
+        setBusy(null);
+        setForm((f) => ({ ...f, password: '' }));
+        setVerifyFor({ email, reason: 'signup' });
       } else {
         const cred = await signInWithEmailAndPassword(auth, email, form.password);
+        if (isUnverifiedPasswordUser(cred.user)) {
+          await signOut(auth).catch(() => {});
+          setBusy(null);
+          setResend({ state: 'idle' });
+          setVerifyFor({ email, reason: 'signin' });
+          return;
+        }
         await finishSignIn(cred.user);
       }
     } catch (err) {
@@ -299,7 +315,29 @@ function SignInInner() {
     }
   };
 
+  /** Ask the backend to email a branded verification link. */
+  const sendVerification = useCallback(async (email: string) => {
+    setResend({ state: 'sending' });
+    try {
+      await http('/api/auth/send-verification/', { method: 'POST', body: { email }, allowGuest: false });
+      setResend({ state: 'sent', until: Date.now() + 60_000 });
+    } catch (err: any) {
+      const message = err?.data?.detail || 'We could not send the email right now. Please try again in a moment.';
+      setResend({ state: 'error', message, until: err?.status === 429 ? Date.now() + 60_000 : undefined });
+    }
+  }, []);
+
+  // resend cooldown countdown
+  useEffect(() => {
+    if (!resend.until) return;
+    const id = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, [resend.until]);
+  const cooldown = resend.until ? Math.max(0, Math.ceil((resend.until - now) / 1000)) : 0;
+
   const switchMode = (m: Mode) => {
+    setVerifyFor(null);
+    setResend({ state: 'idle' });
     setMode(m);
     setErrors({});
     setResetSent(false);
@@ -413,7 +451,56 @@ function SignInInner() {
             </>
           ) : null}
 
-          {resetSent ? (
+          {verifiedNotice && !verifyFor && mode === 'signin' ? (
+            <div role="status" className="mb-4 flex items-start gap-3 rounded-xl border border-success/40 bg-success/10 p-4 text-sm">
+              <Check className="mt-0.5 h-5 w-5 shrink-0 text-success" />
+              <p><span className="font-semibold">Email verified.</span> Sign in with your email and password to continue.</p>
+            </div>
+          ) : null}
+
+          {verifyFor ? (
+            <div className="rounded-2xl border border-border bg-card p-6 text-center">
+              <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-brand/20">
+                <MailCheck className="h-7 w-7 text-brand-ink" />
+              </span>
+              <h2 className="mt-4 text-xl font-bold">{verifyFor.reason === 'signup' ? 'Check your inbox' : 'Verify your email first'}</h2>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">
+                {verifyFor.reason === 'signup' ? 'We sent a verification link to ' : 'Your account is almost ready. Open the verification link we sent to '}
+                <span className="font-semibold text-foreground">{verifyFor.email}</span>
+                {verifyFor.reason === 'signup' ? '. Click it to activate your account, then sign in with your email and password.' : ', then sign in again.'}
+              </p>
+
+              {resend.state === 'sent' ? (
+                <p role="status" className="mt-4 rounded-lg bg-success/10 px-3 py-2 text-sm text-success">Verification email sent. It can take a minute to arrive.</p>
+              ) : resend.state === 'error' ? (
+                <p role="alert" className="mt-4 rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive">{resend.message}</p>
+              ) : null}
+
+              <div className="mt-5 grid gap-2">
+                <button
+                  type="button"
+                  onClick={() => sendVerification(verifyFor.email)}
+                  disabled={resend.state === 'sending' || cooldown > 0}
+                  className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-brand px-5 text-sm font-bold text-brand-foreground transition hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  {resend.state === 'sending' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
+                  {cooldown > 0 ? `Resend in ${cooldown}s` : verifyFor.reason === 'signup' && resend.state !== 'error' ? 'Resend verification email' : 'Send verification email'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const email = verifyFor.email;
+                    switchMode('signin');
+                    setForm((f) => ({ ...f, email, password: '' }));
+                  }}
+                  className="inline-flex h-11 items-center justify-center rounded-full border border-border px-5 text-sm font-semibold transition hover:border-foreground"
+                >
+                  I&apos;ve verified. Sign in
+                </button>
+              </div>
+              <p className="mt-4 text-xs text-muted-foreground">Can&apos;t find it? Check your spam or promotions folder.</p>
+            </div>
+          ) : resetSent ? (
             <div className="rounded-xl border border-success/40 bg-success/10 p-5 text-center">
               <Check className="mx-auto h-8 w-8 text-success" />
               <p className="mt-3 font-semibold">Check your inbox</p>

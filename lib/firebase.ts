@@ -1,6 +1,7 @@
 // src/lib/firebase.ts
 import { getApp, getApps, initializeApp } from "firebase/app";
 import {
+  applyActionCode,
   browserLocalPersistence,
   getAuth,
   getRedirectResult,
@@ -92,6 +93,12 @@ export function clearLegacyAuthStorage() {
   try { clearKeys(window.sessionStorage, true); } catch {}
 }
 
+/** An email/password account whose address hasn't been confirmed yet: it must not be signed in. */
+export function isUnverifiedPasswordUser(user: FirebaseUser | null | undefined) {
+  if (!user || user.emailVerified) return false;
+  return user.providerData.some((p) => p.providerId === "password");
+}
+
 export function toSafeUser(firebaseUser: FirebaseUser) {
   return {
     id: firebaseUser.uid,
@@ -114,4 +121,5 @@ export {
   updateProfile,
   sendPasswordResetEmail,
   sendEmailVerification,
+  applyActionCode,
 };
