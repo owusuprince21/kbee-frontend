@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
-import Image from 'next/image';
+import BrandLoader from '@/components/BrandLoader';
 
 export default function GlobalRouteLoader() {
   const pathname = usePathname();
@@ -74,26 +74,5 @@ export default function GlobalRouteLoader() {
 
   if (!visible) return null;
 
-  return (
-    <div className="fixed inset-0 z-[9998] grid place-items-center bg-white/80 dark:bg-black/70">
-      <div className="flex flex-col items-center gap-4">
-        <div className="relative h-16 w-16">
-          <div className="absolute inset-0 rounded-full border-4 border-brand/25" />
-          <div className="absolute inset-0 rounded-full border-4 border-transparent border-t-brand animate-spin" />
-          <div className="absolute inset-1 overflow-hidden rounded-full bg-white shadow-sm dark:bg-zinc-900">
-            <Image
-              src="/logo.jpeg"
-              alt="Kbee Computers"
-              fill
-              sizes="64px"
-              className="object-contain p-2"
-              priority
-            />
-          </div>
-        </div>
-        <p className="text-sm text-zinc-600 dark:text-zinc-300">Loading…</p>
-        <span className="sr-only">Navigating to the requested page</span>
-      </div>
-    </div>
-  );
+  return <BrandLoader variant="overlay" message="Opening the page…" />;
 }

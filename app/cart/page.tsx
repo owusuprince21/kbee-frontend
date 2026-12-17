@@ -13,6 +13,7 @@ import { http } from '@/lib/api/http';
 import { commerceKeys } from '@/lib/api/commerce';
 import { useAuthStore } from '@/store/authStore';
 import { useCartStore } from '@/store/cartStore';
+import BrandLoader from '@/components/BrandLoader';
 
 function normalizeHttps(u?: string | null): string | undefined {
   if (!u) return u ?? undefined;
@@ -243,10 +244,7 @@ export default function CartPage() {
 
   if (loading) {
     return (
-      <div className="mx-auto max-w-screen-xl w-full px-4 py-12 sm:py-20 text-center">
-        <h1 className="mb-6 text-2xl font-bold sm:text-4xl">Your Cart</h1>
-        <p className="text-gray-600">{syncing ? 'Syncing your cart…' : 'Loading…'}</p>
-      </div>
+      <BrandLoader title="Your cart" message={syncing ? 'Syncing your cart…' : 'Loading your cart…'} />
     );
   }
 

@@ -20,6 +20,7 @@ import {
   type ShippingRegion,
   type ShippingTown,
 } from '@/lib/api/shipping';
+import BrandLoader from '@/components/BrandLoader';
 
 /* ---------- identity helpers ---------- */
 type AnyRec = Record<string, any>;
@@ -649,19 +650,8 @@ export default function CheckoutPage() {
 
   if (processingPayment) {
     return (
-      <main className="min-h-[70vh] bg-white px-4 py-16">
-        <section className="mx-auto flex max-w-md flex-col items-center text-center">
-          <div className="relative mb-5 h-16 w-16">
-            <div className="absolute inset-0 rounded-full border-4 border-brand/25" />
-            <div className="absolute inset-0 animate-spin rounded-full border-4 border-transparent border-t-brand" />
-            <div className="absolute inset-4 rounded-full bg-brand" />
-          </div>
-          <h1 className="text-2xl font-semibold text-gray-900">Processing payment</h1>
-          <p className="mt-3 text-sm leading-6 text-gray-600">{paymentMessage}</p>
-          <p className="mt-2 text-xs text-gray-500">
-            Please keep this page open. You will be redirected to your orders once payment is confirmed.
-          </p>
-        </section>
+      <main>
+        <BrandLoader title="Processing payment" message={paymentMessage || 'Please keep this page open. You will be redirected once payment is confirmed.'} />
       </main>
     );
   }

@@ -7,6 +7,7 @@ import { AlertTriangle, CheckCircle2, Eye, EyeOff, KeyRound, Loader2, Lock, Mail
 
 import { applyActionCode, auth, confirmPasswordReset, verifyPasswordResetCode } from '@/lib/firebase';
 import { http } from '@/lib/api/http';
+import BrandLoader from '@/components/BrandLoader';
 
 type State = 'working' | 'verified' | 'used' | 'failed' | 'unsupported';
 
@@ -51,9 +52,7 @@ function VerifyEmailHandler() {
       <div className="w-full max-w-md rounded-2xl border border-border bg-card p-7 text-center shadow-sm sm:p-9">
         {state === 'working' ? (
           <>
-            <Loader2 className="mx-auto h-10 w-10 animate-spin text-brand-ink" />
-            <h1 className="mt-4 text-xl font-bold">Verifying your email…</h1>
-            <p className="mt-1 text-sm text-muted-foreground">This only takes a moment.</p>
+            <BrandLoader variant="inline" message="Verifying your email…" className="py-4" />
           </>
         ) : state === 'verified' ? (
           <>
@@ -198,8 +197,7 @@ function ResetPasswordHandler() {
   if (state === 'checking') {
     return (
       <>
-        <Loader2 className="mx-auto h-10 w-10 animate-spin text-brand-ink" />
-        <h1 className="mt-4 text-xl font-bold">Checking your link…</h1>
+        <BrandLoader variant="inline" message="Checking your link…" className="py-4" />
       </>
     );
   }
@@ -310,7 +308,7 @@ function ActionHandler() {
 
 export default function AuthActionPage() {
   return (
-    <Suspense fallback={<div className="grid min-h-[70dvh] place-items-center"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground" /></div>}>
+    <Suspense fallback={<BrandLoader />}>
       <ActionHandler />
     </Suspense>
   );

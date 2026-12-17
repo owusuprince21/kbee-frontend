@@ -287,3 +287,25 @@
     bottom: calc(3.6rem + 4.75rem + env(safe-area-inset-bottom));
   }
 }
+
+/* ---------------- Kbee loader (components/BrandLoader.tsx) ---------------- */
+.kb-loader-spin { animation: kb-loader-rotate 1.6s linear infinite; transform-origin: center; }
+.kb-loader-arc {
+  stroke-dasharray: 1 290;
+  stroke-dashoffset: 0;
+  transform-origin: center;
+  transform: rotate(-90deg);
+  animation: kb-loader-dash 1.6s ease-in-out infinite;
+}
+.kb-loader-logo { animation: kb-loader-breathe 1.6s ease-in-out infinite; }
+.kb-loader-glow { animation: kb-loader-glow 1.6s ease-in-out infinite; }
+.kb-loader-bar { animation: kb-loader-bar 1.3s ease-in-out infinite; }
+@keyframes kb-loader-rotate { to { transform: rotate(360deg); } }
+@keyframes kb-loader-dash {
+  0% { stroke-dasharray: 1 290; stroke-dashoffset: 0; }
+  50% { stroke-dasharray: 180 290; stroke-dashoffset: -40; }
+  100% { stroke-dasharray: 180 290; stroke-dashoffset: -288; }
+}
+@keyframes kb-loader-breathe { 0%, 100% { transform: scale(0.94); } 50% { transform: scale(1); } }
+@keyframes kb-loader-glow { 0%, 100% { opacity: 0.35; transform: scale(0.9); } 50% { opacity: 0.8; transform: scale(1.05); } }
+@keyframes kb-loader-bar { 0% { transform: translateX(-110%); } 100% { transform: translateX(330%); } }

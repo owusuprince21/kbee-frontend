@@ -9,6 +9,7 @@ import { getClaimOrderHeaders } from '@/lib/orderMemory';
 import { useAuthStore } from '@/store/authStore';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import BrandLoader from '@/components/BrandLoader';
 
 /* ---------- types ---------- */
 type OrderItem = {
@@ -189,7 +190,7 @@ export default function OrdersPage() {
           <Link href="/signin?next=%2Forders" className="text-info underline">Sign in</Link>
         </div>
       ) : loading ? (
-        <div className="rounded border bg-white p-4 text-sm text-gray-600">Loading…</div>
+        <BrandLoader variant="inline" message="Loading your orders…" />
       ) : ordersQuery.isError ? (
         <div className="rounded border bg-white p-4 text-sm text-gray-600">
           Could not load orders.{' '}

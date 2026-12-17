@@ -25,6 +25,7 @@ import { useAuthStore } from '@/store/authStore';
 import { useHydrated } from '@/hooks/useHydrated';
 import { GOOGLE_PENDING_KEY, syncCustomer } from '@/lib/customerSync';
 import type { User } from '@/lib/types';
+import BrandLoader from '@/components/BrandLoader';
 
 const NEXT_KEY = 'kbee-signin-next';
 
@@ -354,13 +355,7 @@ function SignInInner() {
 
   if (busy === 'finishing' || returningFromGoogle) {
     return (
-      <div className="grid min-h-[70dvh] place-items-center px-4">
-        <div className="text-center">
-          <Loader2 className="mx-auto h-10 w-10 animate-spin text-brand-ink" />
-          <p className="mt-4 font-semibold">Signing you in…</p>
-          <p className="mt-1 text-sm text-muted-foreground">Just a moment while we set up your account.</p>
-        </div>
-      </div>
+      <BrandLoader title="Signing you in…" message="Just a moment while we set up your account." />
     );
   }
 
@@ -601,7 +596,7 @@ function SignInInner() {
 
 export default function SignInPage() {
   return (
-    <Suspense fallback={<div className="grid min-h-[60dvh] place-items-center"><Loader2 className="h-8 w-8 animate-spin text-muted-foreground" /></div>}>
+    <Suspense fallback={<BrandLoader message="Loading sign-in…" />}>
       <SignInInner />
     </Suspense>
   );

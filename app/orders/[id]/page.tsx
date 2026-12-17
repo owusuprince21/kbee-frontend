@@ -8,6 +8,7 @@ import { CheckCircle2, Clock3, PackageCheck, ReceiptText, ShieldCheck, Truck, XC
 import { http } from '@/lib/api/http';
 import { useAuthStore } from '@/store/authStore';
 import { Button } from '@/components/ui/button';
+import BrandLoader from '@/components/BrandLoader';
 
 /* ---------- types ---------- */
 type OrderItem = {
@@ -365,7 +366,7 @@ export default function OrderDetailPage() {
       </div>
 
       {loading ? (
-        <div className="rounded border bg-white p-4 text-sm text-gray-600">Loading…</div>
+        <BrandLoader variant="inline" message="Loading your order…" />
       ) : fetchErr || !order ? (
         <div className="rounded border bg-white p-4 text-sm">
           <p className="mb-2 font-medium text-red-600">Order not found.</p>

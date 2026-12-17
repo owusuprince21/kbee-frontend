@@ -10,6 +10,7 @@ import { http } from '@/lib/api/http';
 import { rememberOrderCode } from '@/lib/orderMemory';
 import { useCartStore } from '@/store/cartStore';
 import { useAuthStore } from '@/store/authStore';
+import BrandLoader from '@/components/BrandLoader';
 
 type VerifyResp = {
   order_code?: string | null;
@@ -110,18 +111,8 @@ function CheckoutSuccessContent() {
 
   if (verifying) {
     return (
-      <main className="min-h-[70vh] bg-white px-4 py-16">
-        <section className="mx-auto flex max-w-md flex-col items-center text-center">
-          <div className="relative mb-5 h-16 w-16">
-            <div className="absolute inset-0 rounded-full border-4 border-brand/25" />
-            <div className="absolute inset-0 animate-spin rounded-full border-4 border-transparent border-t-brand" />
-            <div className="absolute inset-4 rounded-full bg-brand" />
-          </div>
-          <h1 className="text-2xl font-semibold text-gray-900">Confirming payment</h1>
-          <p className="mt-3 text-sm leading-6 text-gray-600">
-            Please keep this page open while we create your order.
-          </p>
-        </section>
+      <main>
+        <BrandLoader title="Confirming payment" message="Please keep this page open while we create your order." />
       </main>
     );
   }
