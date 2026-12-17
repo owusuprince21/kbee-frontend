@@ -51,7 +51,7 @@ export default function HotDeal({
         <div
           className="
             group relative overflow-hidden rounded-2xl border border-slate-200/60
-            bg-gradient-to-r from-sky-50 via-indigo-50 to-purple-50
+            border border-border bg-gradient-to-r from-sky-50 via-indigo-50 to-purple-50 dark:from-slate-900 dark:via-indigo-950 dark:to-purple-950
             p-4 sm:p-6 transition-shadow hover:shadow-lg
           "
           style={{
@@ -66,8 +66,8 @@ export default function HotDeal({
 
           <div className="relative grid items-center gap-4 md:grid-cols-2 md:gap-6">
             {/* Copy */}
-            <div className="order-2 text-slate-900 md:order-1">
-              <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-indigo-700 ring-1 ring-indigo-100 backdrop-blur">
+            <div className="order-2 text-foreground md:order-1">
+              <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-background/70 px-3 py-1 text-xs font-semibold text-info ring-1 ring-border backdrop-blur">
                 <span className="h-2 w-2 rounded-full bg-indigo-500" />
                 {title}
               </div>
@@ -77,17 +77,17 @@ export default function HotDeal({
               </h3>
 
               {specs ? (
-                <p className="mb-3 text-sm text-slate-700 sm:text-[15px]">{specs}</p>
+                <p className="mb-3 text-sm text-foreground/80 sm:text-[15px]">{specs}</p>
               ) : null}
 
               <div className="mb-4 flex items-center gap-3">
                 <div className="flex flex-col">
                   {hasDiscount && (
-                    <span className="text-xs leading-none text-slate-500 line-through">
+                    <span className="text-xs leading-none text-muted-foreground line-through">
                       {formatGHS(compareAt!)}
                     </span>
                   )}
-                  <span className="text-lg font-extrabold text-slate-900 sm:text-xl">
+                  <span className="text-lg font-extrabold text-success sm:text-xl">
                     {formatGHS(price)}
                   </span>
                 </div>

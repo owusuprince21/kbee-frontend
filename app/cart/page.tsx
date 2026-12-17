@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import { Minus, Plus, Trash2 } from 'lucide-react';
+import { Minus, Plus, ShoppingCart, Trash2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { useQueryClient } from '@tanstack/react-query';
 
@@ -261,11 +261,14 @@ export default function CartPage() {
 
   if (!items.length) {
     return (
-      <div className="mx-auto max-w-screen-xl w-full px-4 py-12 sm:py-20 text-center">
-        <h1 className="mb-6 text-2xl font-bold sm:text-4xl">Your Cart</h1>
-        <p className="mb-8 text-gray-600">Your cart is empty</p>
-        <Link href="/shop">
-          <Button className="bg-amber-600 text-white hover:bg-amber-700">Continue Shopping</Button>
+      <div className="container py-16 text-center sm:py-24">
+        <div className="mx-auto grid h-24 w-24 place-items-center rounded-full bg-muted">
+          <ShoppingCart className="h-10 w-10 text-muted-foreground" />
+        </div>
+        <h1 className="mt-6 text-2xl font-bold sm:text-4xl">Your cart is empty</h1>
+        <p className="mx-auto mt-3 max-w-md text-muted-foreground">Looks like you haven’t added anything yet. Browse our latest laptops and accessories to get started.</p>
+        <Link href="/shop" className="mt-8 inline-flex items-center gap-2 rounded-full bg-foreground px-8 py-3.5 font-semibold text-background transition hover:opacity-90">
+          Continue shopping
         </Link>
       </div>
     );
@@ -323,7 +326,7 @@ export default function CartPage() {
             <div
               key={item.id}
               className="
-                rounded-lg bg-white p-3 sm:p-4 md:p-6 shadow-md
+                rounded-xl border border-border bg-card p-3 shadow-sm sm:p-4 md:p-6
                 grid grid-cols-[84px_1fr] sm:grid-cols-[100px_1fr] gap-3 sm:gap-4 md:gap-6
                 min-w-0
               "
@@ -345,7 +348,7 @@ export default function CartPage() {
                 <Link href={`/product/${p?.slug}`}>
                   <h3
                     className="
-                      mb-2 font-semibold transition-colors hover:text-amber-600
+                      mb-2 font-semibold transition-colors hover:text-brand
                       text-sm sm:text-base md:text-lg
                       truncate sm:line-clamp-2 break-words
                     "
@@ -359,7 +362,7 @@ export default function CartPage() {
                 <div className="mb-3 sm:mb-4 flex items-center gap-2">
                   {typeof discount === 'number' && discount < price ? (
                     <>
-                      <span className="text-lg sm:text-2xl font-bold text-amber-600">
+                      <span className="text-lg sm:text-2xl font-bold text-success">
                         {formatGHS(discount)}
                       </span>
                       <span className="text-xs sm:text-sm text-gray-400 line-through">
@@ -473,14 +476,14 @@ export default function CartPage() {
           <div className="mb-6 border-t pt-4">
             <div className="flex items-center justify-between gap-2 text-lg sm:text-xl font-bold">
               <span>Grand Total:</span>
-              <span className="text-amber-600 whitespace-nowrap text-right">
+              <span className="text-brand whitespace-nowrap text-right">
                 {formatGHS(grandSubtotal)}
               </span>
             </div>
           </div>
 
           <Link href="/checkout" className="block" onClick={prepareCheckoutSnapshot}>
-            <Button className="w-full bg-amber-600 text-white hover:bg-amber-700">
+            <Button className="w-full bg-brand text-white hover:bg-brand/90">
               Proceed to Checkout
             </Button>
           </Link>

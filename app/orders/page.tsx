@@ -59,11 +59,11 @@ const statusBadgeCls = (s?: string) => {
     pending: 'bg-gray-200 text-gray-800',
     unpaid: 'bg-gray-200 text-gray-800',
     packaged: 'bg-slate-100 text-slate-800',
-    processing: 'bg-indigo-100 text-indigo-700',
+    processing: 'bg-info/15 text-info',
     paid: 'bg-emerald-100 text-emerald-700',
     completed: 'bg-emerald-100 text-emerald-700',
-    shipped: 'bg-amber-100 text-amber-700',
-    'in-transit': 'bg-amber-100 text-amber-700',
+    shipped: 'bg-brand/10 text-brand',
+    'in-transit': 'bg-brand/10 text-brand',
     delivered: 'bg-green-100 text-green-700',
     cancelled: 'bg-rose-100 text-rose-700',
     failed: 'bg-rose-100 text-rose-700',
@@ -186,7 +186,7 @@ export default function OrdersPage() {
       {hasHydrated && authReady && !user ? (
         <div className="rounded border bg-white p-4 text-sm">
           <p className="mb-2">You need to sign in to view your orders.</p>
-          <Link href="/signin?next=%2Forders" className="text-indigo-600 underline">Sign in</Link>
+          <Link href="/signin?next=%2Forders" className="text-info underline">Sign in</Link>
         </div>
       ) : loading ? (
         <div className="rounded border bg-white p-4 text-sm text-gray-600">Loading…</div>
@@ -195,7 +195,7 @@ export default function OrdersPage() {
           Could not load orders.{' '}
           <button
             type="button"
-            className="text-indigo-600 underline"
+            className="text-info underline"
             onClick={() => {
               ordersQuery.refetch().catch(() => toast.error('Could not load orders.'));
             }}
@@ -205,7 +205,7 @@ export default function OrdersPage() {
         </div>
       ) : filtered.length === 0 ? (
         <div className="rounded border bg-white p-4 text-sm text-gray-600">
-          No orders found. <Link href="/shop" className="text-indigo-600 underline">Shop now</Link>.
+          No orders found. <Link href="/shop" className="text-info underline">Shop now</Link>.
         </div>
       ) : (
         <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">

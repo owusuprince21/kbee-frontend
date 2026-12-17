@@ -14,6 +14,7 @@ export type Review = {
 export type HeroSlide = {
   id: number | string;
   kind: 'product' | 'promo';
+  badge?: string | null;
   title: string;
   subtitle?: string | null;
   image_url?: string | null;

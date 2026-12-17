@@ -17,6 +17,11 @@ export interface Product {
   is_new_arrival: boolean;
   is_best_seller: boolean;
   specifications?:string;
+  main_image_url?: string | null;
+  average_rating?: number | null;
+  review_count?: number;
+  discount_percent?: number;
+  brand_display?: string;
 }
 
 export interface ProductImage {
@@ -28,6 +33,7 @@ export interface ProductImage {
 export interface Category {
   id: number;
   name: string;
+  label?: string;
   slug: string;
   image: string;
   description: string;

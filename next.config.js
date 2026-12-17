@@ -45,6 +45,18 @@ const nextConfig = {
       },
     ],
   },
+  // Firebase redirect sign-in needs its auth handler on the SAME origin as the site
+  // (set NEXT_PUBLIC_FIREBASE_AUTH_DOMAIN to your site's domain). These rewrites
+  // proxy /__/auth/* to the project's firebaseapp.com handler.
+  async rewrites() {
+    const project = process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID;
+    if (!project) return [];
+    const host = `https://${project}.firebaseapp.com`;
+    return [
+      { source: '/__/auth/:path*', destination: `${host}/__/auth/:path*` },
+      { source: '/__/firebase/:path*', destination: `${host}/__/firebase/:path*` },
+    ];
+  },
   async headers() {
     return [
       {
@@ -55,6 +67,11 @@ const nextConfig = {
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' },
         ],
+      },
+      // Firebase embeds its auth iframe from this same origin, so same-origin framing must be allowed here
+      {
+        source: '/__/auth/:path*',
+        headers: [{ key: 'X-Frame-Options', value: 'SAMEORIGIN' }],
       },
     ];
   },

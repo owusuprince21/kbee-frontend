@@ -192,7 +192,7 @@ export default function CountdownBanner() {
   return (
     <section className="py-6">
       <div className="container mx-auto px-4">
-        <div className="relative overflow-hidden rounded-2xl bg-[#E5F2F8]">
+        <div className="relative overflow-hidden rounded-2xl border border-border bg-section">
           <div className="relative grid items-center gap-4 p-4 sm:p-6 md:grid-cols-2 md:gap-6">
             {/* IMAGE */}
             <div className="relative order-1 h-36 sm:h-44 md:order-2 md:h-60">
@@ -208,11 +208,11 @@ export default function CountdownBanner() {
 
             {/* COPY */}
             <div className="order-2 md:order-1">
-              {deal.kicker && <p className="text-base font-semibold text-indigo-600">{deal.kicker}</p>}
-              <h2 className="mt-1.5 text-2xl font-extrabold leading-tight text-[#162a45] sm:text-3xl md:text-4xl">
+              {deal.kicker && <p className="text-base font-semibold text-info">{deal.kicker}</p>}
+              <h2 className="mt-1.5 text-2xl font-extrabold leading-tight text-foreground sm:text-3xl md:text-4xl">
                 {deal.headline}
               </h2>
-              {deal.subheadline && <p className="mt-2 text-base text-slate-700">{deal.subheadline}</p>}
+              {deal.subheadline && <p className="mt-2 text-base text-foreground/80">{deal.subheadline}</p>}
 
               <div className="mt-4 grid grid-cols-4 gap-2 sm:gap-3">
                 <TimeBox value={days} label="Days" />
@@ -224,7 +224,7 @@ export default function CountdownBanner() {
               <Link href={finished ? '/shop' : deal.href} className="inline-block">
                 <Button
                   disabled={finished}
-                  className="mt-5 rounded-full bg-amber-600 px-6 py-4 font-bold text-white shadow-sm transition hover:bg-amber-700 hover:shadow-md disabled:bg-gray-400 disabled:text-white"
+                  className="mt-5 rounded-full bg-brand px-6 py-4 font-bold text-brand-foreground shadow-sm transition hover:bg-brand/90 hover:shadow-md disabled:bg-gray-400 disabled:text-white"
                 >
                   {finished ? 'Offer Ended' : deal.ctaText}
                 </Button>
@@ -241,10 +241,10 @@ function TimeBox({ value, label }: { value: number; label: string }) {
   const pad = (n: number) => String(Math.max(0, n)).padStart(2, '0');
   return (
     <div className="flex flex-col items-center gap-1.5">
-      <div className="grid h-14 w-full place-items-center rounded-xl bg-white text-xl font-extrabold text-[#162a45] shadow-sm sm:h-16 sm:text-2xl md:w-20">
+      <div className="grid h-14 w-full place-items-center rounded-xl bg-card text-xl font-extrabold text-foreground shadow-sm sm:h-16 sm:text-2xl md:w-20">
         {pad(value)}
       </div>
-      <span className="text-[11px] text-slate-600 sm:text-xs">{label}</span>
+      <span className="text-[11px] text-muted-foreground sm:text-xs">{label}</span>
     </div>
   );
 }

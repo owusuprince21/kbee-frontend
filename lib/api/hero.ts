@@ -17,6 +17,7 @@ export function productToSlide(p: Product): HeroSlide {
   return {
     id: `product-${p.id}`,
     kind: 'product',
+    badge: (p.discount_percent ?? 0) > 0 ? `Get ${p.discount_percent}% off` : null,
     title: p.name,
     subtitle: p.description ?? '',
     image_url: anyP.main_image_url || anyP.main_image || p.images?.[0]?.image || null,

@@ -1,81 +1,46 @@
 // app/not-found.tsx
-import Link from "next/link";
+import Link from 'next/link';
+import { Home, MessageCircle, Search, ShoppingBag } from 'lucide-react';
 
-const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || "";
+const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '233248147215';
 const DEFAULT_MESSAGE =
-  process.env.NEXT_PUBLIC_WHATSAPP_DEFAULT_MESSAGE ||
-  "Hi, I couldn't find the product/page I was looking for. Please help me.";
+  process.env.NEXT_PUBLIC_WHATSAPP_DEFAULT_MESSAGE || "Hi, I couldn't find the product/page I was looking for. Please help me.";
 
 function buildWhatsAppLink(phone: string, message: string) {
-  const cleanPhone = (phone || "").replace(/[^\d]/g, "");
+  const cleanPhone = (phone || '').replace(/[^\d]/g, '');
   const encoded = encodeURIComponent(message);
-  return cleanPhone
-    ? `https://wa.me/${cleanPhone}?text=${encoded}`
-    : `https://wa.me/?text=${encoded}`;
+  return cleanPhone ? `https://wa.me/${cleanPhone}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
 }
 
 export default function NotFound() {
-  const whatsappHref = buildWhatsAppLink(WHATSAPP_NUMBER, DEFAULT_MESSAGE);
-
   return (
-    <main className="relative min-h-[80vh] overflow-hidden bg-white px-4 py-14">
-      {/* Animated background blobs (Tailwind-only) */}
-      <div className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute -top-32 -left-32 h-80 w-80 rounded-full bg-gradient-to-br from-indigo-200 to-purple-200 blur-3xl animate-blob" />
-        <div className="absolute top-20 -right-32 h-80 w-80 rounded-full bg-gradient-to-br from-emerald-200 to-cyan-200 blur-3xl animate-blob animation-delay-2000" />
-        <div className="absolute -bottom-32 left-1/3 h-80 w-80 rounded-full bg-gradient-to-br from-slate-200 to-pink-200 blur-3xl animate-blob animation-delay-4000" />
+    <main className="relative grid min-h-[70vh] place-items-center overflow-hidden px-4 py-16">
+      <div aria-hidden className="absolute -left-24 top-10 h-72 w-72 rounded-full bg-brand/15 blur-3xl" />
+      <div aria-hidden className="absolute -right-24 bottom-0 h-72 w-72 rounded-full bg-blue-500/15 blur-3xl" />
 
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,rgba(0,0,0,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(0,0,0,0.04)_1px,transparent_1px)] bg-[size:28px_28px] opacity-40" />
-      </div>
-
-      <div className="mx-auto flex w-full max-w-3xl flex-col items-center text-center">
-        <div className="relative mb-8">
-          <div className="absolute inset-0 -z-10 rounded-2xl bg-black/5 blur-md" />
-          <div className="absolute -inset-4 -z-10 rounded-3xl border border-black/5 animate-pulse" />
-
-          <div className="inline-flex items-center gap-2 rounded-2xl border border-gray-200 bg-white/80 px-4 py-2 shadow-sm backdrop-blur">
-            <span className="relative flex h-2.5 w-2.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-indigo-500 opacity-30" />
-              <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-indigo-500" />
-            </span>
-            <span className="text-sm font-medium text-gray-800">
-              Oops… this page doesn’t exist
-            </span>
-          </div>
-        </div>
-
-        <h1 className="text-6xl font-bold tracking-tight text-gray-900 sm:text-7xl">
-          404
-        </h1>
-
-        <p className="mt-3 max-w-xl text-base text-gray-600 sm:text-lg">
-          The page you’re looking for may have been moved, deleted, or the link is
-          incorrect. You can go home, browse products, or message us on WhatsApp.
+      <div className="relative mx-auto max-w-xl text-center">
+        <p className="text-8xl font-extrabold tracking-tight text-brand/90 sm:text-9xl">404</p>
+        <h1 className="mt-2 text-3xl font-bold sm:text-4xl">We can’t find that page</h1>
+        <p className="mx-auto mt-3 max-w-md text-muted-foreground">
+          The link may be broken, or the product might no longer be available. Try searching, or head back to the shop.
         </p>
 
-        <div className="mt-10 grid w-full max-w-xl gap-3 sm:grid-cols-3">
-          <Link
-            href="/"
-            className="group inline-flex items-center justify-center gap-2 rounded-2xl bg-gray-900 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-black"
-          >
-            <span>Go Home</span>
-            <span className="transition group-hover:translate-x-0.5">→</span>
-          </Link>
+        <form action="/search" className="mx-auto mt-8 flex max-w-md overflow-hidden rounded-full border border-border bg-card shadow-sm focus-within:ring-2 focus-within:ring-brand/40">
+          <input name="q" placeholder="Search for a laptop, charger…" aria-label="Search products" className="min-w-0 flex-1 bg-transparent px-5 py-3 text-base outline-none placeholder:text-muted-foreground sm:text-sm" />
+          <button type="submit" aria-label="Search" className="grid w-14 place-items-center bg-foreground text-background">
+            <Search className="h-5 w-5" />
+          </button>
+        </form>
 
-          <Link
-            href="/products"
-            className="inline-flex items-center justify-center rounded-2xl border border-gray-300 bg-white px-4 py-3 text-sm font-semibold text-gray-900 shadow-sm transition hover:-translate-y-0.5 hover:bg-gray-50"
-          >
-            Browse Products
+        <div className="mt-8 flex flex-wrap justify-center gap-3">
+          <Link href="/" className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-5 py-2.5 text-sm font-semibold transition hover:bg-muted">
+            <Home className="h-4 w-4" /> Home
           </Link>
-
-          <a
-            href={whatsappHref}
-            target="_blank"
-            rel="noreferrer"
-            className="inline-flex items-center justify-center rounded-2xl bg-green-600 px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:-translate-y-0.5 hover:bg-green-700"
-          >
-            Chat on WhatsApp
+          <Link href="/shop" className="inline-flex items-center gap-2 rounded-full bg-foreground px-5 py-2.5 text-sm font-semibold text-background transition hover:opacity-90">
+            <ShoppingBag className="h-4 w-4" /> Browse the shop
+          </Link>
+          <a href={buildWhatsAppLink(WHATSAPP_NUMBER, DEFAULT_MESSAGE)} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 rounded-full bg-green-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700">
+            <MessageCircle className="h-4 w-4" /> Ask us on WhatsApp
           </a>
         </div>
       </div>

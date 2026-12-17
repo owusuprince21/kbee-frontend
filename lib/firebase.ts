@@ -3,11 +3,15 @@ import { getApp, getApps, initializeApp } from "firebase/app";
 import {
   browserLocalPersistence,
   getAuth,
+  getRedirectResult,
   GoogleAuthProvider,
   inMemoryPersistence,
+  sendEmailVerification,
+  sendPasswordResetEmail,
   setPersistence,
   signInWithEmailAndPassword,
   signInWithPopup,
+  signInWithRedirect,
   signOut,
   createUserWithEmailAndPassword,
   updateProfile,
@@ -27,6 +31,20 @@ const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const provider = new GoogleAuthProvider();
 const AUTH_PERSISTENCE = process.env.NEXT_PUBLIC_FIREBASE_AUTH_PERSISTENCE || "local";
+
+/**
+ * "redirect" (default): Google sign-in navigates to Google and back.
+ * "popup": opens a popup instead (handy on localhost, where browsers block the
+ * third-party storage the redirect flow needs unless authDomain is your own domain).
+ */
+export const GOOGLE_SIGNIN_MODE = process.env.NEXT_PUBLIC_GOOGLE_SIGNIN_MODE === "popup" ? "popup" : "redirect";
+
+/** Result of a Google redirect sign-in. Firebase hands it out once, so every caller shares one promise. */
+let redirectResultPromise: ReturnType<typeof getRedirectResult> | null = null;
+export function getRedirectResultOnce() {
+  if (!redirectResultPromise) redirectResultPromise = getRedirectResult(auth);
+  return redirectResultPromise;
+}
 
 export function usesMemoryAuthPersistence() {
   return AUTH_PERSISTENCE === "memory";
@@ -71,4 +89,15 @@ export function toSafeUser(firebaseUser: FirebaseUser) {
   };
 }
 
-export { auth, provider, signInWithPopup, signOut, signInWithEmailAndPassword, createUserWithEmailAndPassword, updateProfile };
+export {
+  auth,
+  provider,
+  signInWithPopup,
+  signInWithRedirect,
+  signOut,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  updateProfile,
+  sendPasswordResetEmail,
+  sendEmailVerification,
+};

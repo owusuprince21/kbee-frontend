@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import type { ReactNode } from 'react';
 import { Suspense } from 'react';
 
@@ -10,6 +10,8 @@ import { Toaster } from '@/components/ui/sonner';
 import GlobalRouteLoader from '@/components/GlobalRouteLoader';
 import AuthBootstrap from '@/components/AuthBootstrap';
 import AppProviders from '@/components/AppProviders';
+import ThemeProvider from '@/components/ThemeProvider';
+import BackToTop from '@/components/BackToTop';
 
 import {
   absoluteUrl,
@@ -85,22 +87,32 @@ export const metadata: Metadata = {
   },
 };
 
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#020817' },
+  ],
+};
+
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className="min-h-dvh bg-white font-sans antialiased">
-        <AppProviders>
-          <AuthBootstrap />
+      <body className="flex min-h-dvh flex-col bg-background font-sans text-foreground antialiased">
+        <ThemeProvider>
+          <AppProviders>
+            <AuthBootstrap />
 
-          <Suspense fallback={null}>
-            <GlobalRouteLoader />
-          </Suspense>
+            <Suspense fallback={null}>
+              <GlobalRouteLoader />
+            </Suspense>
 
-          <Navbar />
-          {children}
-          <Footer />
-          <Toaster />
-        </AppProviders>
+            <Navbar />
+            <div className="flex-1">{children}</div>
+            <Footer />
+            <BackToTop />
+            <Toaster />
+          </AppProviders>
+        </ThemeProvider>
       </body>
     </html>
   );

@@ -64,8 +64,8 @@ export default function ContactPage() {
       <section className="border-b border-gray-800 bg-gradient-to-r from-gray-900 via-gray-900 to-gray-800 text-white">
         <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-10 sm:py-14 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
           <div>
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-amber-200 bg-slate-50 px-3 py-1 text-xs font-semibold text-amber-700">
-            <span className="h-2 w-2 rounded-full bg-amber-600" />
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-brand/40 bg-slate-50 px-3 py-1 text-xs font-semibold text-brand">
+            <span className="h-2 w-2 rounded-full bg-brand" />
             KBee Computers — Since September 2014
           </div>
 
@@ -76,11 +76,11 @@ export default function ContactPage() {
         </div>
           <div className="grid gap-3 rounded-xl border border-white/10 bg-white/5 p-4 text-sm text-slate-200">
             <div className="flex gap-3">
-              <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
+              <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
               <span>{SHOP_ADDRESS}</span>
             </div>
             <div className="flex gap-3">
-              <Clock className="mt-0.5 h-5 w-5 shrink-0 text-amber-500" />
+              <Clock className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
               <span>Mon-Sat, 9:00-18:00 GMT</span>
             </div>
           </div>
@@ -106,7 +106,7 @@ export default function ContactPage() {
             {/* Map footer */}
             <div className="flex flex-col gap-3 border-t p-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex min-w-0 items-start gap-3">
-                <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-amber-600" />
+                <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-brand" />
                 <div className="min-w-0">
                   <div className="break-words text-sm font-semibold text-slate-900">
                     {SHOP_ADDRESS}
@@ -119,7 +119,7 @@ export default function ContactPage() {
                 href={MAP_LINK}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-amber-600 px-3 py-2 text-sm font-semibold text-white hover:bg-amber-700 sm:w-auto"
+                className="inline-flex w-full items-center justify-center gap-2 rounded-md bg-brand px-3 py-2 text-sm font-semibold text-white hover:bg-brand/90 sm:w-auto"
               >
                 <Navigation className="h-4 w-4" />
                 Get directions
@@ -131,7 +131,7 @@ export default function ContactPage() {
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="rounded-xl border bg-white p-5 shadow-sm">
               <div className="mb-3 flex items-center gap-2">
-                <Phone className="h-5 w-5 text-amber-600" />
+                <Phone className="h-5 w-5 text-brand" />
                 <h3 className="text-sm font-semibold text-slate-900">Phone / WhatsApp</h3>
               </div>
               <p className="text-sm text-slate-600">
@@ -139,7 +139,7 @@ export default function ContactPage() {
               </p>
               <a
                 href="tel:+233248147215"
-                className="mt-3 inline-block break-all text-sm font-medium text-amber-700 hover:underline"
+                className="mt-3 inline-block break-all text-sm font-medium text-brand hover:underline"
               >
                 +233 24 814 7215
               </a>
@@ -147,13 +147,13 @@ export default function ContactPage() {
 
             <div className="rounded-xl border bg-white p-5 shadow-sm">
               <div className="mb-3 flex items-center gap-2">
-                <Mail className="h-5 w-5 text-amber-600" />
+                <Mail className="h-5 w-5 text-brand" />
                 <h3 className="text-sm font-semibold text-slate-900">Email</h3>
               </div>
               <p className="text-sm text-slate-600">Send us specs, RFQs, or support requests.</p>
               <a
                 href="mailto:info@kbeecomputers.com"
-                className="mt-3 inline-block break-all text-sm font-medium text-amber-700 hover:underline"
+                className="mt-3 inline-block break-all text-sm font-medium text-brand hover:underline"
               >
                 info@kbeecomputers.com
               </a>
@@ -161,7 +161,7 @@ export default function ContactPage() {
 
             <div className="rounded-xl border bg-white p-5 shadow-sm">
               <div className="mb-3 flex items-center gap-2">
-                <Clock className="h-5 w-5 text-amber-600" />
+                <Clock className="h-5 w-5 text-brand" />
                 <h3 className="text-sm font-semibold text-slate-900">Hours</h3>
               </div>
               <p className="text-sm text-slate-600">
@@ -171,7 +171,7 @@ export default function ContactPage() {
 
             <div className="rounded-xl border bg-white p-5 shadow-sm">
               <div className="mb-3 flex items-center gap-2">
-                <MessageSquare className="h-5 w-5 text-amber-600" />
+                <MessageSquare className="h-5 w-5 text-brand" />
                 <h3 className="text-sm font-semibold text-slate-900">Social</h3>
               </div>
               <p className="text-sm text-slate-600">Find us on Facebook, Instagram, TikTok, and WhatsApp.</p>
@@ -184,7 +184,7 @@ export default function ContactPage() {
                     title={label}
                     target={href.startsWith('http') ? '_blank' : undefined}
                     rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
-                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border text-amber-700 transition-colors hover:border-amber-500 hover:bg-amber-50"
+                    className="inline-flex h-10 w-10 items-center justify-center rounded-full border text-brand transition-colors hover:border-brand hover:bg-brand/10"
                   >
                     <Icon className="h-5 w-5" />
                   </Link>
@@ -276,7 +276,7 @@ export default function ContactPage() {
 
             <Button
               type="submit"
-              className="mt-2 inline-flex w-full items-center justify-center gap-2 bg-amber-600 text-white hover:bg-amber-700 sm:w-auto"
+              className="mt-2 inline-flex w-full items-center justify-center gap-2 bg-brand text-white hover:bg-brand/90 sm:w-auto"
             >
               <Send className="h-4 w-4" />
               Send message
@@ -284,7 +284,7 @@ export default function ContactPage() {
 
             <p className="text-xs text-slate-500">
               By submitting, you agree to our{' '}
-              <Link href="/policies/privacy" className="text-amber-700 hover:underline">
+              <Link href="/policies/privacy" className="text-brand hover:underline">
                 Privacy Policy
               </Link>
               .

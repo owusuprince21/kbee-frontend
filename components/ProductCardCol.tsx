@@ -1,195 +1,72 @@
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
-import { ShoppingCart, Eye } from 'lucide-react';
+import Image from 'next/image';
+import { Heart, ShoppingCart } from 'lucide-react';
 import { toast } from 'sonner';
 
-import { Button } from '@/components/ui/button';
-import { formatGHS } from '@/lib/currencyformat';
+import type { Product } from '@/lib/types';
+import { PriceLine, RatingLine, getApiMessage } from '@/components/ProductCard';
+import { addRecentlyViewedShallow } from '@/lib/recentlyViewed';
 import { useAddToCartMutation } from '@/lib/api/commerce';
-import { ApiError } from '@/lib/api/http';
+import { productCategoryName, productCover, productInStock, productPrice } from '@/lib/productView';
+import { useWishlistToggle } from '@/hooks/useWishlistToggle';
 
-type Img = { id?: number; image: string; is_primary?: boolean };
-type Product = {
-  id: number;
-  name: string;
-  slug: string;
-  price: number | string;
-  discount_price?: number | string | null;
-  images?: Img[];
-  main_image?: string | null;
-  main_image_url?: string | null;
-  is_in_stock?: boolean;
-  stock_quantity?: number;
-  brand?: string | null;
-  brand_display?: string | null;
-  condition?: string | null;
-  category?: { name?: string | null } | null;
-};
-
-const toNum = (v: unknown) => (Number.isFinite(Number(v)) ? Number(v) : 0);
-
-function normalizeUrl(u?: string | null) {
-  if (!u) return undefined;
-  return u.startsWith('http://') ? u.replace(/^http:\/\//, 'https://') : u;
-}
-
-function getApiMessage(err: unknown, fallback: string) {
-  if (err instanceof ApiError) {
-    const data = err.data || {};
-    return (
-      data.detail ||
-      data.product?.[0] ||
-      data.product_id?.[0] ||
-      data.quantity?.[0] ||
-      data.non_field_errors?.[0] ||
-      fallback
-    );
-  }
-  return fallback;
-}
-
-export default function ProductCardCol({
-  product,
-}: {
-  product: Product;
-}) {
+/** Horizontal product card for the shop's list view. */
+export default function ProductCardCol({ product }: { product: Product }) {
   const addToCart = useAddToCartMutation();
-  const img =
-    normalizeUrl(product.main_image_url) ||
-    normalizeUrl(product.main_image) ||
-    normalizeUrl(product.images?.[0]?.image) ||
-    '/placeholder.jpg';
-
-  const price = toNum(product.price);
-  const d = product.discount_price == null ? NaN : toNum(product.discount_price);
-  const hasDiscount = Number.isFinite(d) && d > 0 && d < price;
-  const percent = hasDiscount && price > 0 ? Math.round(((price - d) / price) * 100) : 0;
-  const inStock =
-    product.is_in_stock ??
-    (typeof product.stock_quantity === 'number' ? product.stock_quantity > 0 : true);
-
-  const finalPrice = hasDiscount ? d : price;
+  const wish = useWishlistToggle(product);
   const href = `/product/${product.slug || product.id}`;
-  const stockQty = toNum(product.stock_quantity);
-  const brand = product.brand_display || product.brand;
-  const category = product.category?.name;
+  const inStock = productInStock(product);
+  const { hasDiscount, percent } = productPrice(product);
+  const category = productCategoryName(product);
+
+  const onAdd = async () => {
+    try {
+      await addToCart.mutateAsync({ productId: product.id, quantity: 1 });
+      toast.success(`${product.name} added to cart`);
+    } catch (err) {
+      toast.error(getApiMessage(err, 'Could not add to cart.'));
+    }
+  };
 
   return (
-    <div className="group overflow-hidden rounded-xl border bg-white shadow-sm ring-1 ring-black/5 transition hover:shadow-md">
-      <div className="grid grid-cols-[112px_1fr] gap-3 p-3 sm:grid-cols-[156px_1fr] sm:gap-5 sm:p-4">
-        <Link
-          href={href}
-          className="relative overflow-hidden rounded-lg bg-slate-50 ring-1 ring-black/5"
-          aria-label={`View ${product.name}`}
-        >
-          <div className="relative h-[112px] w-[112px] sm:h-[156px] sm:w-[156px]">
-            <Image
-              src={img}
-              alt={product.name}
-              fill
-              sizes="(max-width: 640px) 112px, 156px"
-              className="object-contain transition-transform duration-300 group-hover:scale-[1.04]"
-            />
-          </div>
-
-          {!inStock ? (
-            <span className="absolute left-2 top-2 rounded-full bg-gray-950 px-2 py-1 text-[10px] font-bold text-white">
-              Out
-            </span>
-          ) : hasDiscount ? (
-            <span className="absolute left-2 top-2 rounded-full bg-red-500 px-2 py-1 text-[10px] font-bold text-white">
-              {percent}% OFF
-            </span>
-          ) : null}
+    <article className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm transition hover:border-foreground/20 hover:shadow-lg sm:flex-row">
+      <Link href={href} onClick={() => addRecentlyViewedShallow(product)} className="img-panel relative block aspect-[4/3] shrink-0 sm:aspect-auto sm:w-56 md:w-64">
+        <Image src={productCover(product)} alt={product.name} fill sizes="(max-width:640px) 100vw, 256px" className="object-contain p-4 transition-transform duration-500 group-hover:scale-105" />
+        {hasDiscount && inStock ? <span className="absolute right-2.5 top-2.5 rounded-md bg-brand px-2 py-1 text-xs font-bold text-brand-foreground">{percent}% off</span> : null}
+      </Link>
+      <div className="flex flex-1 flex-col gap-2 p-4 sm:p-5">
+        {category ? <span className="text-xs font-medium text-info">{category}</span> : null}
+        <Link href={href} className="text-lg font-semibold leading-snug hover:text-brand">
+          {product.name}
         </Link>
-
-        <div className="flex min-w-0 flex-col">
-          <div className="flex flex-wrap gap-2">
-            {category ? (
-              <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[11px] font-semibold text-slate-700">
-                {category}
-              </span>
-            ) : null}
-            {brand ? (
-              <span className="rounded-full bg-slate-50 px-2.5 py-1 text-[11px] font-semibold text-amber-800">
-                {brand}
-              </span>
-            ) : null}
-            {product.condition ? (
-              <span className="rounded-full bg-gray-100 px-2.5 py-1 text-[11px] font-semibold text-gray-700">
-                {product.condition}
-              </span>
-            ) : null}
-          </div>
-
-          <Link href={href}>
-            <h3
-              className="mt-2 line-clamp-2 text-sm font-bold leading-snug text-gray-950 transition group-hover:text-amber-700 sm:text-base"
-              title={product.name}
+        <RatingLine product={product} size={14} />
+        {product.description ? <p className="line-clamp-2 text-sm text-muted-foreground">{product.description}</p> : null}
+        <div className="mt-auto flex flex-wrap items-center justify-between gap-3 pt-2">
+          <PriceLine product={product} size="lg" />
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={wish.toggle}
+              disabled={wish.pending}
+              aria-label={wish.inWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
+              className="grid h-10 w-10 place-items-center rounded-lg border border-border transition hover:border-brand hover:text-brand"
             >
-              {product.name}
-            </h3>
-          </Link>
-
-          <div className="mt-2">
-            {hasDiscount ? (
-              <>
-                <div className="text-xs text-gray-400 line-through">
-                  {formatGHS(price)}
-                </div>
-                <div className="mt-1 text-lg font-extrabold text-amber-600">
-                  {formatGHS(d)}
-                </div>
-              </>
-            ) : (
-              <div className="text-lg font-extrabold text-gray-900">
-                {formatGHS(price)}
-              </div>
-            )}
-          </div>
-
-          {!inStock && (
-            <div className="mt-2 inline-flex rounded-full bg-red-50 px-2.5 py-1 text-xs font-semibold text-red-700">
-              Out of stock
-            </div>
-          )}
-
-          {inStock && stockQty > 0 ? (
-            <p className="mt-2 text-xs font-medium text-gray-500">{stockQty} in stock</p>
-          ) : null}
-
-          <div className="mt-auto grid grid-cols-1 gap-2 pt-4 sm:grid-cols-2">
-            <Link href={href}>
-              <Button
-                variant="outline"
-                className="h-10 w-full rounded-lg border-gray-300 font-semibold transition hover:border-amber-600 hover:bg-slate-50 hover:text-amber-700"
-              >
-                <Eye className="mr-2 h-4 w-4" />
-                View
-              </Button>
-            </Link>
-
-            <Button
-              className="h-10 w-full rounded-lg bg-amber-600 font-semibold text-white transition hover:bg-amber-700"
+              <Heart className={`h-[18px] w-[18px] ${wish.inWishlist ? 'fill-brand text-brand' : ''}`} />
+            </button>
+            <button
+              type="button"
+              onClick={onAdd}
               disabled={!inStock || addToCart.isPending}
-              onClick={async () => {
-                if (!inStock) return;
-                try {
-                  await addToCart.mutateAsync({ productId: product.id, quantity: 1 });
-                  toast.success('Added to cart.');
-                } catch (err) {
-                  toast.error(getApiMessage(err, 'Could not add to cart.'));
-                }
-              }}
+              className="inline-flex h-10 items-center gap-2 rounded-lg bg-foreground px-5 text-sm font-semibold text-background transition hover:opacity-90 disabled:opacity-50"
             >
-              <ShoppingCart className="mr-2 h-4 w-4" />
-              {inStock ? 'Add to Cart' : 'Sold Out'}
-            </Button>
+              <ShoppingCart className="h-4 w-4" />
+              {inStock ? (addToCart.isPending ? 'Adding…' : 'Add to cart') : 'Sold out'}
+            </button>
           </div>
         </div>
       </div>
-    </div>
+    </article>
   );
 }

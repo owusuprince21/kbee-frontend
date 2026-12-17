@@ -139,11 +139,11 @@ const statusBadgeCls = (s?: string) => {
     pending:     'bg-gray-200 text-gray-800',
     unpaid:      'bg-gray-200 text-gray-800',
     packaged:    'bg-slate-100 text-slate-800',
-    processing:  'bg-indigo-100 text-indigo-700',
+    processing:  'bg-info/15 text-info',
     paid:        'bg-emerald-100 text-emerald-700',
     completed:   'bg-emerald-100 text-emerald-700',
-    shipped:     'bg-amber-100 text-amber-700',
-    'in-transit':'bg-amber-100 text-amber-700',
+    shipped:     'bg-brand/10 text-brand',
+    'in-transit':'bg-brand/10 text-brand',
     delivered:   'bg-green-100 text-green-700',
     cancelled:   'bg-rose-100 text-rose-700',
     failed:      'bg-rose-100 text-rose-700',
@@ -450,10 +450,10 @@ export default function ProfilePage() {
             <img
               src={me.photo}
               alt={me.name || 'Profile photo'}
-              className="h-16 w-16 rounded-full object-cover ring-2 ring-amber-500"
+              className="h-16 w-16 rounded-full object-cover ring-2 ring-brand/20"
             />
           ) : (
-            <div className="grid h-16 w-16 place-items-center rounded-full bg-gray-200 text-lg font-semibold text-gray-700 ring-2 ring-amber-500">
+            <div className="grid h-16 w-16 place-items-center rounded-full bg-gray-200 text-lg font-semibold text-gray-700 ring-2 ring-brand/20">
               {initials(me.name)}
             </div>
           )}
@@ -491,14 +491,14 @@ export default function ProfilePage() {
             <div className="rounded-lg border bg-white p-6 text-center">
               <p className="mb-3 text-gray-600">Orders aren’t available yet. Check back soon.</p>
               <Link href="/shop">
-                <Button className="bg-amber-600 text-white hover:bg-amber-700">Go shopping</Button>
+                <Button className="bg-brand text-white hover:bg-brand/90">Go shopping</Button>
               </Link>
             </div>
           ) : orders.length === 0 ? (
             <div className="rounded-lg border bg-white p-6 text-center">
               <p className="mb-3 text-gray-600">You haven’t placed any orders yet.</p>
               <Link href="/shop">
-                <Button className="bg-amber-600 text-white hover:bg-amber-700">Go shopping</Button>
+                <Button className="bg-brand text-white hover:bg-brand/90">Go shopping</Button>
               </Link>
             </div>
           ) : (
@@ -812,7 +812,7 @@ function AddressesPanel(props: {
           <Button
             onClick={isEditing ? onUpdate : onAdd}
             disabled={adding || updating}
-            className="w-full bg-amber-600 text-white hover:bg-amber-700"
+            className="w-full bg-brand text-white hover:bg-brand/90"
           >
             {isEditing ? (updating ? 'Saving…' : 'Save address') : (adding ? 'Adding…' : 'Add address')}
           </Button>
@@ -876,7 +876,7 @@ function AccountPanel(props: {
             <Button
               onClick={onSave}
               disabled={saving}
-              className="bg-amber-600 text-white hover:bg-amber-700"
+              className="bg-brand text-white hover:bg-brand/90"
             >
               {saving ? 'Saving…' : 'Save changes'}
             </Button>

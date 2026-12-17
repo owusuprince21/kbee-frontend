@@ -11,6 +11,7 @@ export type Category = {
 type BackendCategory = {
   id: number;
   name: string;
+  label?: string;
   slug: string;
   image_url?: string | null;
   image?: string | null;
@@ -31,11 +32,17 @@ function normalizeUrl(u?: string | null): string | null {
   return out;
 }
 
+function prettifyName(raw: string) {
+  const s = String(raw || '').trim();
+  if (!/^[a-z0-9]+(-[a-z0-9]+)+$/.test(s) && s !== s.toLowerCase()) return s;
+  return s.replace(/-/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
 function mapCategory(row: BackendCategory): Category {
   const rawImage = row.image_url ?? row.image ?? row.thumbnail ?? row.icon ?? null;
   return {
     id: Number(row.id),
-    name: String(row.name),
+    name: String(row.label || prettifyName(row.name)),
     slug: String(row.slug || '').trim(),
     image: normalizeUrl(rawImage),
     description: row.description ?? null,

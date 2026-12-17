@@ -1,212 +1,193 @@
-// components/SearchDialog.tsx
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import Image from 'next/image';
-import { X } from 'lucide-react';
+import { ArrowRight, Clock, Search, X } from 'lucide-react';
 
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogClose,
-} from '@/components/ui/dialog';
-import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { listProducts } from '@/lib/api/products';
+import { listCategories } from '@/lib/api/categories';
 import { formatGHS } from '@/lib/currencyformat';
 import type { Product } from '@/lib/types';
 
 type Props = { open: boolean; onOpenChange: (v: boolean) => void };
 
+const RECENT_KEY = 'kbee-recent-searches';
+
+function readRecent(): string[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+    return Array.isArray(v) ? v.slice(0, 6) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveRecent(q: string) {
+  try {
+    const next = [q, ...readRecent().filter((x) => x.toLowerCase() !== q.toLowerCase())].slice(0, 6);
+    localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+  } catch {}
+}
+
 export default function SearchDialog({ open, onOpenChange }: Props) {
   const router = useRouter();
+  const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
-  const [tab, setTab] = useState<'all' | 'products'>('all');
-  const [items, setItems] = useState<Product[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState<{ q: string; items: Product[]; total: number } | null>(null);
+  const [cats, setCats] = useState<{ name: string; slug: string }[]>([]);
+  const q = query.trim();
+  // Recent searches are read from the browser each time the dialog opens
+  const recent = useMemo(() => (open && typeof window !== 'undefined' ? readRecent() : []), [open]);
+  const items = result && result.q === q ? result.items : [];
+  const total = result && result.q === q ? result.total : 0;
+  const loading = q.length >= 2 && result?.q !== q;
 
   useEffect(() => {
     if (!open) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        setLoading(true);
-        const res = await listProducts({ page_size: 100, ordering: '-updated_at' });
-        if (!cancelled) setItems(res.results ?? (res as any) ?? []);
-      } finally {
-        if (!cancelled) setLoading(false);
-      }
-    })();
-    return () => {
-      cancelled = true;
-    };
+    listCategories()
+      .then((c) => setCats((c || []).slice(0, 8).map((x) => ({ name: x.name, slug: x.slug }))))
+      .catch(() => {});
+    const t = setTimeout(() => inputRef.current?.focus(), 50);
+    return () => clearTimeout(t);
   }, [open]);
 
-  const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return items;
-    return items.filter(
-      (p) =>
-        p.name.toLowerCase().includes(q) ||
-        (p.description || '').toLowerCase().includes(q)
-    );
-  }, [items, query]);
+  // Live search (debounced) against the server
+  useEffect(() => {
+    if (!open) return;
+    if (q.length < 2) return;
+    let cancelled = false;
+    const t = setTimeout(async () => {
+      try {
+        const res: any = await listProducts({ search: q, page_size: 8 });
+        if (!cancelled) setResult({ q, items: res.results ?? [], total: res.count ?? res.results?.length ?? 0 });
+      } catch {
+        if (!cancelled) setResult({ q, items: [], total: 0 });
+      }
+    }, 250);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
+  }, [q, open]);
 
-  const submitFullSearch = () => {
+  const go = (term: string) => {
+    const t = term.trim();
+    if (!t) return;
+    saveRecent(t);
     onOpenChange(false);
-    const q = query.trim();
-    router.push(`/search?q=${encodeURIComponent(q)}`);
+    router.push(`/search?q=${encodeURIComponent(t)}`);
   };
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent
-        hideClose
-        className="
-          p-0 overflow-hidden rounded-xl
-          w-[94vw] max-w-[94vw]
-          sm:w-[92vw] sm:max-w-[min(1100px,92vw)]
-        "
-      >
+      <DialogContent hideClose className="top-[8%] w-[94vw] max-w-2xl translate-y-0 gap-0 overflow-hidden rounded-2xl border-border bg-card p-0 sm:top-[12%]">
         <DialogHeader className="sr-only">
-          <DialogTitle>Site search</DialogTitle>
-          <DialogDescription>Search products and pages</DialogDescription>
+          <DialogTitle>Search</DialogTitle>
+          <DialogDescription>Search products</DialogDescription>
         </DialogHeader>
 
-        <div className="flex h-[min(80vh,calc(100svh-6rem))] flex-col">
-          {/* Header (sticky) */}
-          <div className="sticky top-0 z-10 border-b bg-white">
-            <div className="flex items-center justify-between p-3 sm:p-4">
-              {/* Make the input a bit narrower & shorter on mobile */}
-              <div className="relative min-w-0 flex-1">
-                <Input
-                  autoFocus
-                  placeholder="Type anything to search…"
-                  value={query}
-                  onChange={(e) => setQuery(e.target.value)}
-                  onKeyDown={(e) => e.key === 'Enter' && submitFullSearch()}
-                  className="
-                    h-11 pl-3 text-base
-                    sm:h-12 sm:text-base sm:pl-4
-                  "
-                />
-              </div>
-              <DialogClose asChild>
-                <button
-                  className="ml-2 rounded-full p-2 hover:bg-gray-100 sm:ml-3"
-                  aria-label="Close search dialog"
-                >
-                  <X className="h-5 w-5" />
-                </button>
-              </DialogClose>
-            </div>
+        <div className="flex items-center gap-3 border-b border-border px-4">
+          <Search className="h-5 w-5 shrink-0 text-muted-foreground" />
+          <input
+            ref={inputRef}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && go(query)}
+            placeholder="Search laptops, chargers, brands…"
+            className="h-14 min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground"
+            aria-label="Search products"
+          />
+          <button onClick={() => onOpenChange(false)} className="grid h-8 w-8 place-items-center rounded-full text-muted-foreground hover:bg-muted" aria-label="Close search">
+            <X className="h-4 w-4" />
+          </button>
+        </div>
 
-            {/* Tabs */}
-            <div className="flex items-center gap-2 border-t px-3 py-2 sm:gap-3 sm:px-4 sm:py-3">
-              {(['all', 'products'] as const).map((t) => (
-                <button
-                  key={t}
-                  onClick={() => setTab(t)}
-                  className={`
-                    rounded-lg border px-3 py-1.5 text-xs font-medium
-                    sm:px-4 sm:py-2 sm:text-sm
-                    ${tab === t
-                      ? 'border-indigo-600 bg-indigo-50 text-indigo-700'
-                      : 'hover:bg-gray-50'}
-                  `}
-                >
-                  {t === 'all' ? 'All' : 'Products'}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Scrollable results */}
-          <div className="flex-1 min-h-0 overflow-y-auto p-3 overscroll-contain sm:p-4">
-            <h3 className="mb-2 text-lg font-bold sm:mb-3 sm:text-xl">Products</h3>
-
-            {loading ? (
-              <div className="space-y-3">
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <div key={i} className="flex items-center gap-3">
-                    <div className="h-14 w-14 animate-pulse rounded-lg bg-gray-100 sm:h-16 sm:w-16" />
-                    <div className="h-4 w-1/2 animate-pulse rounded bg-gray-100 sm:h-5" />
+        <div className="max-h-[60vh] overflow-y-auto overscroll-contain p-2 sm:p-3">
+          {q.length < 2 ? (
+            <div className="space-y-5 p-2">
+              {recent.length ? (
+                <div>
+                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Recent searches</p>
+                  <div className="flex flex-wrap gap-2">
+                    {recent.map((r) => (
+                      <button key={r} onClick={() => go(r)} className="inline-flex items-center gap-1.5 rounded-full border border-border px-3 py-1.5 text-sm hover:bg-muted">
+                        <Clock className="h-3.5 w-3.5 text-muted-foreground" />
+                        {r}
+                      </button>
+                    ))}
                   </div>
-                ))}
-              </div>
-            ) : filtered.length ? (
-              <ul className="space-y-3 sm:space-y-4">
-                {filtered.map((p) => {
+                </div>
+              ) : null}
+              {cats.length ? (
+                <div>
+                  <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">Browse categories</p>
+                  <div className="flex flex-wrap gap-2">
+                    {cats.map((c) => (
+                      <Link key={c.slug} href={`/category/${c.slug}`} onClick={() => onOpenChange(false)} className="rounded-full bg-muted px-3 py-1.5 text-sm font-medium hover:bg-muted/70">
+                        {c.name}
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+              <p className="text-center text-xs text-muted-foreground">Type at least 2 characters to search</p>
+            </div>
+          ) : loading && !items.length ? (
+            <ul className="space-y-2 p-1">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <li key={i} className="flex items-center gap-3 p-2">
+                  <div className="skeleton h-14 w-14" />
+                  <div className="skeleton h-4 w-2/3" />
+                </li>
+              ))}
+            </ul>
+          ) : items.length ? (
+            <>
+              <ul>
+                {items.map((p) => {
                   const price = Number(p.price);
                   const d = p.discount_price != null ? Number(p.discount_price) : undefined;
                   const hasDisc = typeof d === 'number' && d < price;
-                  const cover = p.images?.[0]?.image || '/placeholder.jpg';
-                  const slug = p.slug || String(p.id);
+                  const cover = (p as any).main_image_url || p.images?.[0]?.image || '/placeholder.png';
                   return (
                     <li key={p.id}>
                       <Link
-                        href={`/product/${slug}`}
-                        className="flex items-center gap-3 rounded-lg p-2 transition-colors hover:bg-gray-50 sm:gap-4"
-                        onClick={() => onOpenChange(false)}
+                        href={`/product/${p.slug || p.id}`}
+                        onClick={() => {
+                          saveRecent(q);
+                          onOpenChange(false);
+                        }}
+                        className="flex items-center gap-3 rounded-xl p-2 transition hover:bg-muted"
                       >
-                        <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-gray-100 sm:h-16 sm:w-16">
-                          <Image src={cover} alt={p.name} fill sizes="(max-width: 640px) 48px, 64px" className="object-contain" />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <p className="truncate text-[15px] font-semibold text-slate-900 sm:text-[17px]">
-                            {p.name}
-                          </p>
-                          <div className="mt-0.5 flex min-w-0 items-center gap-2 sm:mt-1">
-                            {hasDisc ? (
-                              <>
-                                <span className="min-w-0 truncate text-xs text-gray-400 line-through sm:text-sm">
-                                  {formatGHS(price)}
-                                </span>
-                                <span className="min-w-0 truncate text-sm font-semibold text-slate-900 sm:text-base">
-                                  {formatGHS(d!)}
-                                </span>
-                              </>
-                            ) : (
-                              <span className="min-w-0 truncate text-sm font-semibold text-slate-900 sm:text-base">
-                                {formatGHS(price)}
-                              </span>
-                            )}
-                          </div>
-                        </div>
+                        <span className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-[#ffffff]">
+                          <Image src={cover} alt="" fill sizes="56px" className="object-contain p-1" />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                          <span className="block truncate text-sm font-semibold">{p.name}</span>
+                          <span className="mt-0.5 flex items-center gap-2 text-sm">
+                            <span className="font-semibold text-success">{formatGHS(hasDisc ? d! : price)}</span>
+                            {hasDisc ? <span className="text-xs text-muted-foreground line-through">{formatGHS(price)}</span> : null}
+                          </span>
+                        </span>
+                        <ArrowRight className="h-4 w-4 text-muted-foreground" />
                       </Link>
                     </li>
                   );
                 })}
               </ul>
-            ) : (
-              <p className="py-8 text-center text-slate-500 sm:py-10">
-                {query ? 'No items match your search.' : 'No products available yet.'}
-              </p>
-            )}
-          </div>
-
-          {/* Footer (sticky) */}
-          <div className="sticky bottom-0 z-10 border-t bg-white p-3 sm:p-4">
-            <div className="flex items-center justify-end gap-2">
-              <DialogClose asChild>
-                <Button variant="outline" className="h-9 px-3 text-sm sm:h-10 sm:px-4 sm:text-base">
-                  Close
-                </Button>
-              </DialogClose>
-              <Button
-                onClick={submitFullSearch}
-                disabled={!query.trim()}
-                className="h-9 px-3 text-sm sm:h-10 sm:px-4 sm:text-base"
-              >
-                View all results
-              </Button>
+              <button onClick={() => go(q)} className="mt-1 flex w-full items-center justify-center gap-2 rounded-xl border border-border py-3 text-sm font-semibold hover:bg-muted">
+                See all {total} result{total === 1 ? '' : 's'} for “{q}” <ArrowRight className="h-4 w-4" />
+              </button>
+            </>
+          ) : (
+            <div className="px-4 py-10 text-center">
+              <p className="font-semibold">No products found for “{q}”</p>
+              <p className="mt-1 text-sm text-muted-foreground">Check the spelling or try a broader term like a brand name.</p>
             </div>
-          </div>
+          )}
         </div>
       </DialogContent>
     </Dialog>

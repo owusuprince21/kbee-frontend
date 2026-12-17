@@ -66,8 +66,8 @@ export default function PrivacyPolicyPage() {
       {/* Hero */}
       <section className="border-b border-gray-800 bg-gradient-to-r from-gray-900 via-gray-900 to-gray-800 text-white">
         <div className="mx-auto w-full max-w-6xl px-4 py-10 sm:py-14">
-          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-300">
-            <span className="h-2 w-2 rounded-full bg-amber-600" />
+          <div className="mb-3 inline-flex items-center gap-2 rounded-full border border-brand/30 bg-brand/10 px-3 py-1 text-xs font-semibold text-brand">
+            <span className="h-2 w-2 rounded-full bg-brand" />
             KBee Computers
           </div>
 
@@ -105,7 +105,7 @@ export default function PrivacyPolicyPage() {
                     href={`#${href}`}
                     className="group flex items-center gap-2 rounded-lg px-2 py-2 text-sm text-slate-700 hover:bg-slate-50 hover:text-slate-900"
                   >
-                    <Icon className="h-4 w-4 text-slate-400 group-hover:text-amber-600" />
+                    <Icon className="h-4 w-4 text-slate-400 group-hover:text-brand" />
                     <span>{label}</span>
                   </a>
                 </li>
@@ -137,18 +137,18 @@ export default function PrivacyPolicyPage() {
             {/* 1. Overview */}
             <section id="overview" className="scroll-mt-28">
               <header className="mb-3 flex items-center gap-2">
-                <Shield className="h-5 w-5 text-amber-600" />
+                <Shield className="h-5 w-5 text-brand" />
                 <h2 className="text-xl font-bold text-slate-900">1. Overview</h2>
               </header>
               <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <div className="prose prose-slate max-w-none prose-a:text-amber-600 prose-strong:text-slate-900 prose-li:marker:text-slate-500">
+                <div className="prose prose-slate max-w-none prose-a:text-brand prose-strong:text-slate-900 prose-li:marker:text-slate-500">
                   <p>
                     KBee Computers (“we”, “us”, “our”) operates a retail and online
                     store for computers and accessories. This Privacy Policy
                     applies to our website, services, and customer support channels.
                     By using our services, you agree to the practices described here.
                   </p>
-                  <div className="not-prose mt-4 rounded-lg border-l-4 border-amber-300 bg-slate-50 p-3 text-sm text-slate-700">
+                  <div className="not-prose mt-4 rounded-lg border-l-4 border-brand/40 bg-slate-50 p-3 text-sm text-slate-700">
                     <p className="leading-relaxed">
                       <strong className="text-slate-900">Summary:</strong> We collect
                       personal data to deliver your orders, provide support, improve
@@ -163,11 +163,11 @@ export default function PrivacyPolicyPage() {
             {/* 2. Data We Collect */}
             <section id="data-we-collect" className="scroll-mt-28">
               <header className="mb-3 flex items-center gap-2">
-                <Database className="h-5 w-5 text-amber-600" />
+                <Database className="h-5 w-5 text-brand" />
                 <h2 className="text-xl font-bold text-slate-900">2. Data We Collect</h2>
               </header>
               <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-                <div className="prose prose-slate max-w-none prose-a:text-amber-600 prose-li:marker:text-slate-500">
+                <div className="prose prose-slate max-w-none prose-a:text-brand prose-li:marker:text-slate-500">
                   <ul>
                     <li>
                       <strong>Account &amp; Identity:</strong> name, email, phone number,
@@ -198,7 +198,7 @@ export default function PrivacyPolicyPage() {
             {/* 3. How We Use Data */}
             <section id="how-we-use" className="scroll-mt-28">
               <header className="mb-3 flex items-center gap-2">
-                <FileCheck2 className="h-5 w-5 text-amber-600" />
+                <FileCheck2 className="h-5 w-5 text-brand" />
                 <h2 className="text-xl font-bold text-slate-900">3. How We Use Your Data</h2>
               </header>
               <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -222,7 +222,7 @@ export default function PrivacyPolicyPage() {
             {/* 4. Sharing & Payments */}
             <section id="sharing" className="scroll-mt-28">
               <header className="mb-3 flex items-center gap-2">
-                <Lock className="h-5 w-5 text-amber-600" />
+                <Lock className="h-5 w-5 text-brand" />
                 <h2 className="text-xl font-bold text-slate-900">4. Sharing &amp; Payments</h2>
               </header>
               <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -233,7 +233,7 @@ export default function PrivacyPolicyPage() {
                     are bound by agreements to protect your information and use it
                     only for our instructions.
                   </p>
-                  <div className="not-prose mt-4 rounded-lg border border-amber-200 bg-slate-50 p-3 text-sm">
+                  <div className="not-prose mt-4 rounded-lg border border-brand/40 bg-slate-50 p-3 text-sm">
                     <p className="text-slate-800">
                       <strong>Payments:</strong> Transactions are processed by a
                       third-party provider (Paystack). They receive payment
@@ -252,7 +252,7 @@ export default function PrivacyPolicyPage() {
             {/* 5. Retention & Security */}
             <section id="retention-security" className="scroll-mt-28">
               <header className="mb-3 flex items-center gap-2">
-                <Info className="h-5 w-5 text-amber-600" />
+                <Info className="h-5 w-5 text-brand" />
                 <h2 className="text-xl font-bold text-slate-900">5. Data Retention &amp; Security</h2>
               </header>
               <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -274,7 +274,7 @@ export default function PrivacyPolicyPage() {
             {/* 6. Cookies */}
             <section id="cookies" className="scroll-mt-28">
               <header className="mb-3 flex items-center gap-2">
-                <Cookie className="h-5 w-5 text-amber-600" />
+                <Cookie className="h-5 w-5 text-brand" />
                 <h2 className="text-xl font-bold text-slate-900">6. Cookies &amp; Similar Technologies</h2>
               </header>
               <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -287,7 +287,7 @@ export default function PrivacyPolicyPage() {
                   </p>
                   <p className="mt-3 text-sm">
                     For more detail, see our{" "}
-                    <Link href="/policies/cookies" className="text-amber-600 hover:underline">
+                    <Link href="/policies/cookies" className="text-brand hover:underline">
                       Cookie Policy
                     </Link>
                     .
@@ -299,7 +299,7 @@ export default function PrivacyPolicyPage() {
             {/* 7. Your Rights */}
             <section id="rights" className="scroll-mt-28">
               <header className="mb-3 flex items-center gap-2">
-                <UserCheck className="h-5 w-5 text-amber-600" />
+                <UserCheck className="h-5 w-5 text-brand" />
                 <h2 className="text-xl font-bold text-slate-900">7. Your Privacy Rights</h2>
               </header>
               <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -314,7 +314,7 @@ export default function PrivacyPolicyPage() {
                     To exercise any rights, contact us at{" "}
                     <a
                       href="mailto:info@kbeecomputers.com"
-                      className="text-amber-600 hover:underline"
+                      className="text-brand hover:underline"
                     >
                       info@kbeecomputers.com
                     </a>
@@ -327,7 +327,7 @@ export default function PrivacyPolicyPage() {
             {/* 8. International Transfers */}
             <section id="intl" className="scroll-mt-28">
               <header className="mb-3 flex items-center gap-2">
-                <Globe2 className="h-5 w-5 text-amber-600" />
+                <Globe2 className="h-5 w-5 text-brand" />
                 <h2 className="text-xl font-bold text-slate-900">8. International Data Transfers</h2>
               </header>
               <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -344,7 +344,7 @@ export default function PrivacyPolicyPage() {
             {/* 9. Children */}
             <section id="children" className="scroll-mt-28">
               <header className="mb-3 flex items-center gap-2">
-                <Shield className="h-5 w-5 text-amber-600" />
+                <Shield className="h-5 w-5 text-brand" />
                 <h2 className="text-xl font-bold text-slate-900">9. Children’s Privacy</h2>
               </header>
               <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -362,7 +362,7 @@ export default function PrivacyPolicyPage() {
             {/* 10. Changes */}
             <section id="changes" className="scroll-mt-28">
               <header className="mb-3 flex items-center gap-2">
-                <Info className="h-5 w-5 text-amber-600" />
+                <Info className="h-5 w-5 text-brand" />
                 <h2 className="text-xl font-bold text-slate-900">10. Changes to This Policy</h2>
               </header>
               <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -379,7 +379,7 @@ export default function PrivacyPolicyPage() {
             {/* 11. Contact */}
             <section id="contact" className="scroll-mt-28">
               <header className="mb-3 flex items-center gap-2">
-                <FileCheck2 className="h-5 w-5 text-amber-600" />
+                <FileCheck2 className="h-5 w-5 text-brand" />
                 <h2 className="text-xl font-bold text-slate-900">11. Contact Us</h2>
               </header>
               <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -390,7 +390,7 @@ export default function PrivacyPolicyPage() {
                       <strong>Email:</strong>{" "}
                       <a
                         href="mailto:info@kbeecomputers.com"
-                        className="text-amber-600 hover:underline"
+                        className="text-brand hover:underline"
                       >
                         info@kbeecomputers.com
                       </a>
@@ -404,7 +404,7 @@ export default function PrivacyPolicyPage() {
                   </ul>
                   <p className="mt-3 text-sm">
                     You can also reach us via the{" "}
-                    <Link href="/contact" className="text-amber-600 hover:underline">
+                    <Link href="/contact" className="text-brand hover:underline">
                       Contact page
                     </Link>
                     .
@@ -417,7 +417,7 @@ export default function PrivacyPolicyPage() {
             <div className="pt-2">
               <a
                 href="#"
-                className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-slate-50 px-3 py-1.5 text-sm font-medium text-amber-700 hover:bg-amber-50"
+                className="inline-flex items-center gap-2 rounded-full border border-brand/40 bg-slate-50 px-3 py-1.5 text-sm font-medium text-brand hover:bg-brand/10"
                 aria-label="Back to top"
               >
                 ↑ Back to top

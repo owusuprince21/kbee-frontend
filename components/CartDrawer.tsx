@@ -230,7 +230,7 @@ export default function CartDrawer({ isOpen, onClose }: Props) {
                       <Link
                         href={`/product/${p?.slug}`}
                         onClick={onClose}
-                        className="line-clamp-2 font-semibold hover:text-amber-600"
+                        className="line-clamp-2 font-semibold hover:text-brand"
                       >
                         {p?.name || 'Item'}
                       </Link>
@@ -238,7 +238,7 @@ export default function CartDrawer({ isOpen, onClose }: Props) {
                       <div className="mt-1 flex items-center gap-2">
                         {typeof discount === 'number' && discount < price ? (
                           <>
-                            <span className="font-bold text-amber-600">
+                            <span className="font-bold text-brand">
                               {formatGHS(discount)}
                             </span>
                             <span className="text-sm text-gray-400 line-through">
@@ -305,12 +305,12 @@ export default function CartDrawer({ isOpen, onClose }: Props) {
           <div className="border-t p-5">
             <div className="mb-4 flex items-center justify-between text-lg font-bold">
               <span>Subtotal:</span>
-              <span className="text-amber-600">{formatGHS(subtotal)}</span>
+              <span className="text-brand">{formatGHS(subtotal)}</span>
             </div>
 
             <div className="flex gap-2">
               <Link href="/cart" className="flex-1" onClick={onClose}>
-                <Button className="w-full bg-amber-600 text-white hover:bg-amber-700">
+                <Button className="w-full bg-brand text-white hover:bg-brand/90">
                   View Cart
                 </Button>
               </Link>

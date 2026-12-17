@@ -102,7 +102,7 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                       <Link
                         href={`/product/${item.product.slug}`}
                         onClick={onClose}
-                        className="line-clamp-2 font-semibold hover:text-amber-600"
+                        className="line-clamp-2 font-semibold hover:text-brand"
                       >
                         {item.product.name}
                       </Link>
@@ -110,7 +110,7 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                       <div className="mt-1 flex items-center gap-2">
                         {hasDiscount ? (
                           <>
-                            <span className="font-bold text-amber-600">
+                            <span className="font-bold text-brand">
                               {formatGHS(discount!)}
                             </span>
                             <span className="text-sm text-gray-400 line-through">
@@ -171,7 +171,7 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
             <div className="mb-4 flex items-center justify-between text-lg font-bold">
               <span>Total</span>
               {/* 👇 Same value on server & initial client paint */}
-              <span className="text-amber-600">
+              <span className="text-brand">
                 {mounted ? formatGHS(getTotal()) : formatGHS(0)}
               </span>
             </div>
@@ -183,7 +183,7 @@ export default function CartSidebar({ isOpen, onClose }: CartSidebarProps) {
                 </Button>
               </Link>
               <Link href="/checkout" className="flex-1" onClick={onClose}>
-                <Button className="w-full bg-amber-600 text-white hover:bg-amber-700">
+                <Button className="w-full bg-brand text-white hover:bg-brand/90">
                   Checkout
                 </Button>
               </Link>
