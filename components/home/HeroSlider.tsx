@@ -8,7 +8,7 @@ import { ArrowLeft, ArrowRight, Rocket } from 'lucide-react';
 import type { HeroSlide } from '@/lib/api/types';
 import { formatGHS } from '@/lib/currencyformat';
 
-const INTERVAL = 6500;
+const INTERVAL = 5000; // like the reference: next slide every ~5 s, also while the pointer is over it
 const SLIDE_MS = 900;
 // ease-out like the reference carousel: quick start, long soft landing
 const SLIDE_EASE = 'cubic-bezier(0.22, 1, 0.36, 1)';
@@ -100,10 +100,12 @@ export default function HeroSlider({ slides, loading }: { slides: HeroSlide[]; l
   const track = loop ? [slides[count - 1], ...slides, slides[0]] : slides;
   const [pos, setPos] = useState(loop ? 1 : 0);
   const [animate, setAnimate] = useState(true);
-  const [paused, setPaused] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const [dragX, setDragX] = useState<number | null>(null);
   const moving = useRef(false);
-  const touchX = useRef<number | null>(null);
+  const settleTimer = useRef<number | undefined>(undefined);
+  const dragStart = useRef<number | null>(null);
+  const dragged = useRef(false);
   const sectionRef = useRef<HTMLElement | null>(null);
 
   const active = loop ? (pos - 1 + count) % count : 0;
@@ -114,20 +116,22 @@ export default function HeroSlider({ slides, loading }: { slides: HeroSlide[]; l
       moving.current = true;
       setAnimate(true);
       setPos(next);
+      // Settle after the slide time. A timer (not transitionend) so the slider can never get
+      // stuck, e.g. when the tab is in the background and the browser skips the animation.
+      window.clearTimeout(settleTimer.current);
+      settleTimer.current = window.setTimeout(() => {
+        moving.current = false;
+        if (next === count + 1 || next === 0) {
+          // landed on a clone: jump (without animation) to the real slide it copies
+          setAnimate(false);
+          setPos(next === 0 ? count : 1);
+        }
+      }, SLIDE_MS + 40);
     },
-    [loop]
+    [loop, count]
   );
   const step = useCallback((d: number) => go(pos + d), [go, pos]);
-
-  // Landed on a clone: jump (without animation) to the real slide it copies.
-  const onTransitionEnd = () => {
-    moving.current = false;
-    if (!loop) return;
-    if (pos === count + 1 || pos === 0) {
-      setAnimate(false);
-      setPos(pos === 0 ? count : 1);
-    }
-  };
+  useEffect(() => () => window.clearTimeout(settleTimer.current), []);
   // re-enable the transition on the frame after a jump
   useEffect(() => {
     if (animate) return;
@@ -146,11 +150,47 @@ export default function HeroSlider({ slides, loading }: { slides: HeroSlide[]; l
     moving.current = false;
   }, [count]);
 
+  // Autoplay: restarts after every move (manual or automatic); pauses only while dragging
+  // or when the tab is not visible.
   useEffect(() => {
-    if (!loop || paused || dragX !== null) return;
-    const id = setInterval(() => step(1), INTERVAL);
-    return () => clearInterval(id);
-  }, [loop, paused, dragX, step]);
+    const onVis = () => setHidden(document.hidden);
+    onVis();
+    document.addEventListener('visibilitychange', onVis);
+    return () => document.removeEventListener('visibilitychange', onVis);
+  }, []);
+  useEffect(() => {
+    if (!loop || hidden || dragX !== null) return;
+    const id = window.setTimeout(() => step(1), INTERVAL);
+    return () => window.clearTimeout(id);
+  }, [loop, hidden, dragX, step]);
+
+  // Drag / swipe with mouse, pen or finger: the slide follows the pointer, then snaps.
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (!loop || moving.current || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    dragStart.current = e.clientX;
+    dragged.current = false;
+    setDragX(0);
+    let dx = 0;
+    const move = (ev: PointerEvent) => {
+      if (dragStart.current == null) return;
+      dx = ev.clientX - dragStart.current;
+      if (Math.abs(dx) > 6) dragged.current = true;
+      setDragX(dx);
+    };
+    const end = (ev: PointerEvent) => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', end);
+      window.removeEventListener('pointercancel', end);
+      dragStart.current = null;
+      setDragX(null);
+      const width = sectionRef.current?.clientWidth || window.innerWidth;
+      // a vertical scroll on a phone cancels the pointer: just snap back
+      if (ev.type !== 'pointercancel' && Math.abs(dx) > Math.min(80, width * 0.15)) step(dx < 0 ? 1 : -1);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', end);
+    window.addEventListener('pointercancel', end);
+  };
 
   // Desktop: the hero ends exactly at the bottom of the screen (below the header and announcement bar).
   useIsoLayoutEffect(() => {
@@ -197,37 +237,26 @@ export default function HeroSlider({ slides, loading }: { slides: HeroSlide[]; l
       className={`group relative overflow-hidden bg-gradient-to-r from-slate-50 to-slate-100 ${height}`}
       aria-roledescription="carousel"
       aria-label="Featured offers"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
       onKeyDown={(e) => {
         if (e.key === 'ArrowRight') step(1);
         if (e.key === 'ArrowLeft') step(-1);
       }}
     >
       <div
-        className="flex h-full touch-pan-y"
+        className={`flex h-full touch-pan-y select-none ${loop ? (dragX !== null ? 'cursor-grabbing' : 'cursor-grab') : ''}`}
         style={{
           transform: `translate3d(${offset}, 0, 0)`,
           transition: animate && dragX === null ? `transform ${SLIDE_MS}ms ${SLIDE_EASE}` : 'none',
         }}
-        onTransitionEnd={(e) => {
-          if (e.target === e.currentTarget) onTransitionEnd();
-        }}
-        onTouchStart={(e) => {
-          if (!loop || moving.current) return;
-          touchX.current = e.touches[0].clientX;
-          setDragX(0);
-        }}
-        onTouchMove={(e) => {
-          if (touchX.current == null) return;
-          setDragX(e.touches[0].clientX - touchX.current);
-        }}
-        onTouchEnd={() => {
-          if (touchX.current == null) return;
-          const dx = dragX ?? 0;
-          touchX.current = null;
-          setDragX(null);
-          if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1);
+        onPointerDown={onPointerDown}
+        onDragStart={(e) => e.preventDefault()}
+        onClickCapture={(e) => {
+          // a drag that ends over a link must not open it
+          if (dragged.current) {
+            e.preventDefault();
+            e.stopPropagation();
+            dragged.current = false;
+          }
         }}
       >
         {track.map((s, i) => {
