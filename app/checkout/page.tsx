@@ -875,7 +875,7 @@ export default function CheckoutPage() {
             <button
               aria-selected={payMethod === 'momo'}
               className={`rounded-md border px-3 py-2 text-sm font-medium ${
-                payMethod === 'momo' ? 'border-brand/40 bg-slate-50 text-brand' : 'border-gray-200 hover:bg-gray-50'
+                payMethod === 'momo' ? 'border-brand/40 bg-slate-50 text-brand-ink' : 'border-gray-200 hover:bg-gray-50'
               }`}
               onClick={() => switchPaymentMethod('momo')}
               role="tab"
@@ -886,7 +886,7 @@ export default function CheckoutPage() {
             <button
               aria-selected={payMethod === 'card'}
               className={`rounded-md border px-3 py-2 text-sm font-medium ${
-                payMethod === 'card' ? 'border-brand/40 bg-slate-50 text-brand' : 'border-gray-200 hover:bg-gray-50'
+                payMethod === 'card' ? 'border-brand/40 bg-slate-50 text-brand-ink' : 'border-gray-200 hover:bg-gray-50'
               }`}
               onClick={() => switchPaymentMethod('card')}
               role="tab"
@@ -906,7 +906,7 @@ export default function CheckoutPage() {
               </div>
 
               <Button
-                className="w-full bg-brand text-white hover:bg-brand/90"
+                className="w-full bg-brand text-brand-foreground hover:bg-brand/90"
                 onClick={handlePayMoMo}
                 disabled={momoBtnDisabled}
               >
@@ -937,7 +937,7 @@ export default function CheckoutPage() {
               </div>
 
               <Button
-                className="w-full bg-brand text-white hover:bg-brand/90"
+                className="w-full bg-brand text-brand-foreground hover:bg-brand/90"
                 onClick={handlePayCard}
                 disabled={paymentLocked || initializing || verifying || !cart || !cart.items?.length || !shippingTownId}
               >

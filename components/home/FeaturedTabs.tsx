@@ -64,7 +64,7 @@ export default function FeaturedTabs() {
         </div>
       </SectionHeading>
 
-      <div className={`grid grid-cols-2 gap-3 transition-opacity sm:gap-5 lg:grid-cols-4 ${isFetching && !isLoading ? 'opacity-60' : 'opacity-100'}`}>
+      <div className={`grid grid-cols-2 gap-3 transition-opacity sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5 ${isFetching && !isLoading ? 'opacity-60' : 'opacity-100'}`}>
         {isLoading
           ? Array.from({ length: 8 }).map((_, i) => <ProductCardSkeleton key={i} />)
           : (data ?? []).map((p) => <ProductCard key={p.id} product={p} />)}

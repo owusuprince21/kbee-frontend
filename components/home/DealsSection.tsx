@@ -33,7 +33,7 @@ function DealCard({ deal }: { deal: Deal }) {
   return (
     <div className="flex flex-col rounded-xl bg-card p-5 shadow-sm ring-1 ring-border transition hover:shadow-xl sm:p-6">
       <h3 className="text-balance text-center text-xl font-semibold leading-snug">
-        Best deals for you on <span className="text-brand">{deal.name}</span>
+        Best deals for you on <span className="text-brand-ink">{deal.name}</span>
       </h3>
       <div className="mt-6 grid flex-1 grid-cols-2 gap-x-3 gap-y-5">
         {deal.products.map((p) => {
@@ -48,7 +48,7 @@ function DealCard({ deal }: { deal: Deal }) {
               ) : (
                 <span className="mb-1.5 mt-2 h-5" />
               )}
-              <span className="line-clamp-1 w-full text-sm font-medium group-hover:text-brand">{p.name}</span>
+              <span className="line-clamp-1 w-full text-sm font-medium group-hover:text-brand-ink">{p.name}</span>
             </Link>
           );
         })}

@@ -38,7 +38,7 @@ export default function ProductCardCol({ product }: { product: Product }) {
       </Link>
       <div className="flex flex-1 flex-col gap-2 p-4 sm:p-5">
         {category ? <span className="text-xs font-medium text-info">{category}</span> : null}
-        <Link href={href} className="text-lg font-semibold leading-snug hover:text-brand">
+        <Link href={href} className="text-lg font-semibold leading-snug hover:text-brand-ink">
           {product.name}
         </Link>
         <RatingLine product={product} size={14} />
@@ -51,9 +51,9 @@ export default function ProductCardCol({ product }: { product: Product }) {
               onClick={wish.toggle}
               disabled={wish.pending}
               aria-label={wish.inWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
-              className="grid h-10 w-10 place-items-center rounded-lg border border-border transition hover:border-brand hover:text-brand"
+              className="grid h-10 w-10 place-items-center rounded-lg border border-border transition hover:border-brand hover:text-brand-ink"
             >
-              <Heart className={`h-[18px] w-[18px] ${wish.inWishlist ? 'fill-brand text-brand' : ''}`} />
+              <Heart className={`h-[18px] w-[18px] ${wish.inWishlist ? 'fill-brand text-brand-ink' : ''}`} />
             </button>
             <button
               type="button"

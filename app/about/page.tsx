@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { CheckCircle2, ShieldHalf, Headphones, Truck, Clock3, Star, Target, HeartHandshake } from "lucide-react";
 import { createPageMetadata } from "@/lib/seo";
+import HeroCrumb from '@/components/static/HeroCrumb';
 
 export const metadata: Metadata = createPageMetadata({
   title: "About",
@@ -16,10 +17,12 @@ export default function AboutPage() {
   return (
     <main className="min-h-screen bg-white">
       {/* Hero */}
-      <section className="border-b border-gray-800 bg-gradient-to-r from-gray-900 via-gray-900 to-gray-800 text-white">
+      <section className="page-hero border-b border-white/10">
+        <span aria-hidden className="page-hero-grid" />
         <div className="container mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:py-16 lg:grid-cols-[1.05fr_0.95fr] lg:items-center">
           <div>
-          <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-slate-50 px-3 py-1 text-xs font-semibold text-brand ring-1 ring-brand/20">
+          <HeroCrumb label="About us" />
+          <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-brand/10 px-3 py-1 text-xs font-semibold text-brand ring-1 ring-brand/20">
             <span className="h-2 w-2 rounded-full bg-brand" />
             Serving customers since September 2014
           </p>
@@ -33,7 +36,7 @@ export default function AboutPage() {
           <div className="mt-6 flex flex-wrap gap-3">
             <Link
               href="/shop"
-                className="inline-flex items-center rounded-md bg-brand px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-brand/90"
+                className="inline-flex items-center rounded-md bg-brand px-5 py-2.5 text-sm font-semibold text-brand-foreground shadow-sm transition hover:bg-brand/90"
             >
               Shop now
             </Link>
@@ -83,7 +86,7 @@ export default function AboutPage() {
         <div className="container mx-auto max-w-6xl px-4 py-12 sm:py-16">
           <div className="grid gap-8 lg:grid-cols-[1fr_0.82fr] lg:items-center">
             <div>
-              <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-brand/10 px-3 py-1 text-xs font-semibold text-brand ring-1 ring-brand/20">
+              <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-brand/10 px-3 py-1 text-xs font-semibold text-brand-ink ring-1 ring-brand/20">
                 <HeartHandshake className="h-3.5 w-3.5" />
                 Leadership
               </p>
@@ -257,7 +260,7 @@ export default function AboutPage() {
               <div className="mt-4 flex flex-wrap gap-3">
                 <Link
                   href="/contact"
-                  className="inline-flex items-center rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand/90"
+                  className="inline-flex items-center rounded-lg bg-brand px-4 py-2.5 text-sm font-semibold text-brand-foreground hover:bg-brand/90"
                 >
                   Talk to us
                 </Link>
@@ -271,13 +274,13 @@ export default function AboutPage() {
             </div>
             <ul className="grid gap-3 text-sm text-slate-200">
               <li className="flex items-center gap-2">
-                <ShieldHalf className="h-4 w-4 text-brand" /> Genuine items
+                <ShieldHalf className="h-4 w-4 text-brand-ink" /> Genuine items
               </li>
               <li className="flex items-center gap-2">
-                <Truck className="h-4 w-4 text-brand" /> Convenient delivery
+                <Truck className="h-4 w-4 text-brand-ink" /> Convenient delivery
               </li>
               <li className="flex items-center gap-2">
-                <Headphones className="h-4 w-4 text-brand" /> After-sales support
+                <Headphones className="h-4 w-4 text-brand-ink" /> After-sales support
               </li>
             </ul>
           </div>
@@ -291,7 +294,7 @@ export default function AboutPage() {
 function Fact({ icon, title, subtitle }: { icon: React.ReactNode; title: string; subtitle: string }) {
   return (
     <div className="flex items-start gap-3 rounded-xl border border-slate-200 bg-white p-4">
-      <div className="mt-0.5 rounded-full bg-slate-50 p-2 text-brand ring-1 ring-brand/20">
+      <div className="mt-0.5 rounded-full bg-slate-50 p-2 text-brand-ink ring-1 ring-brand/20">
         {icon}
       </div>
       <div>
@@ -305,7 +308,7 @@ function Fact({ icon, title, subtitle }: { icon: React.ReactNode; title: string;
 function Service({ icon, title, desc }: { icon: React.ReactNode; title: string; desc: string }) {
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-5">
-      <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-slate-50 px-3 py-1 text-xs font-semibold text-brand ring-1 ring-brand/20">
+      <div className="mb-3 inline-flex items-center gap-2 rounded-full bg-slate-50 px-3 py-1 text-xs font-semibold text-brand-ink ring-1 ring-brand/20">
         {icon}
         {title}
       </div>
@@ -318,7 +321,7 @@ function Reason({ icon, title, children }: { icon: React.ReactNode; title: strin
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-5">
       <div className="mb-2 flex items-center gap-2 text-slate-900">
-        <span className="rounded-full bg-slate-50 p-2 text-brand ring-1 ring-brand/20">{icon}</span>
+        <span className="rounded-full bg-slate-50 p-2 text-brand-ink ring-1 ring-brand/20">{icon}</span>
         <span className="text-sm font-semibold">{title}</span>
       </div>
       <p className="text-sm text-slate-600">{children}</p>
@@ -329,7 +332,7 @@ function Reason({ icon, title, children }: { icon: React.ReactNode; title: strin
 function Value({ icon, title, desc }: { icon: React.ReactNode; title: string; desc: string }) {
   return (
     <div className="rounded-xl border border-slate-200 bg-white p-5">
-      <div className="mb-3 inline-flex rounded-full bg-brand/10 p-2 text-brand ring-1 ring-brand/20">
+      <div className="mb-3 inline-flex rounded-full bg-brand/10 p-2 text-brand-ink ring-1 ring-brand/20">
         {icon}
       </div>
       <h3 className="text-sm font-semibold text-slate-900">{title}</h3>

@@ -58,6 +58,7 @@ const config: Config = {
         brand: {
           DEFAULT: 'hsl(var(--brand))',
           foreground: 'hsl(var(--brand-foreground))',
+          ink: 'hsl(var(--brand-ink))',
         },
         section: {
           DEFAULT: 'hsl(var(--section))',
@@ -78,6 +79,16 @@ const config: Config = {
         },
       },
       keyframes: {
+        blob1: { '0%, 100%': { transform: 'translate(0, 0) scale(1)' }, '50%': { transform: 'translate(30px, 30px) scale(1.1)' } },
+        blob2: { '0%, 100%': { transform: 'translate(0, 0) scale(1)' }, '50%': { transform: 'translate(-20px, 20px) scale(1.2)' } },
+        blob3: { '0%, 100%': { transform: 'translate(0, 0) scale(1)' }, '50%': { transform: 'translate(-10px, -10px) scale(1.3)' } },
+        drift: {
+          '0%, 100%': { transform: 'translate(0, 0) scale(1)' },
+          '33%': { transform: 'translate(60px, -40px) scale(1.15)' },
+          '66%': { transform: 'translate(-40px, 30px) scale(0.9)' },
+        },
+        float: { '0%, 100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-14px)' } },
+        kenburns: { from: { transform: 'scale(1)' }, to: { transform: 'scale(1.12)' } },
         'fade-in': { from: { opacity: '0' }, to: { opacity: '1' } },
         'fade-up': { from: { opacity: '0', transform: 'translateY(12px)' }, to: { opacity: '1', transform: 'translateY(0)' } },
         'slide-in-right': { from: { transform: 'translateX(100%)' }, to: { transform: 'translateX(0)' } },
@@ -100,6 +111,13 @@ const config: Config = {
         },
       },
       animation: {
+        blob1: 'blob1 5s ease-in-out infinite',
+        blob2: 'blob2 4s ease-in-out infinite',
+        blob3: 'blob3 6s ease-in-out infinite',
+        drift: 'drift 18s ease-in-out infinite',
+        'drift-slow': 'drift 26s ease-in-out infinite reverse',
+        float: 'float 5s ease-in-out infinite',
+        kenburns: 'kenburns 12s ease-out forwards',
         'accordion-down': 'accordion-down 0.2s ease-out',
         'accordion-up': 'accordion-up 0.2s ease-out',
         'fade-in': 'fade-in 0.4s ease-out both',

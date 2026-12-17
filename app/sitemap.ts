@@ -74,6 +74,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     route('/policies/privacy', 0.35, 'yearly'),
     route('/policies/returns', 0.35, 'yearly'),
     route('/policies/cookies', 0.35, 'yearly'),
+    route('/policies/shipping', 0.4, 'yearly'),
+    route('/policies/terms', 0.35, 'yearly'),
   ];
 
   const categoryRoutes: MetadataRoute.Sitemap = categories

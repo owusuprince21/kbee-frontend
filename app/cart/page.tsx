@@ -348,7 +348,7 @@ export default function CartPage() {
                 <Link href={`/product/${p?.slug}`}>
                   <h3
                     className="
-                      mb-2 font-semibold transition-colors hover:text-brand
+                      mb-2 font-semibold transition-colors hover:text-brand-ink
                       text-sm sm:text-base md:text-lg
                       truncate sm:line-clamp-2 break-words
                     "
@@ -476,14 +476,14 @@ export default function CartPage() {
           <div className="mb-6 border-t pt-4">
             <div className="flex items-center justify-between gap-2 text-lg sm:text-xl font-bold">
               <span>Grand Total:</span>
-              <span className="text-brand whitespace-nowrap text-right">
+              <span className="text-brand-ink whitespace-nowrap text-right">
                 {formatGHS(grandSubtotal)}
               </span>
             </div>
           </div>
 
           <Link href="/checkout" className="block" onClick={prepareCheckoutSnapshot}>
-            <Button className="w-full bg-brand text-white hover:bg-brand/90">
+            <Button className="w-full bg-brand text-brand-foreground hover:bg-brand/90">
               Proceed to Checkout
             </Button>
           </Link>

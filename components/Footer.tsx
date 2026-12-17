@@ -31,7 +31,9 @@ const company = [
 
 const support = [
   { label: 'FAQ', href: '/faq' },
+  { label: 'Shipping & delivery', href: '/policies/shipping' },
   { label: 'Returns & refunds', href: '/policies/returns' },
+  { label: 'Terms & conditions', href: '/policies/terms' },
   { label: 'Privacy policy', href: '/policies/privacy' },
   { label: 'Cookie policy', href: '/policies/cookies' },
 ];
@@ -62,7 +64,7 @@ export default function Footer() {
   }, []);
 
   return (
-    <footer className="mt-auto border-t border-white/5 bg-slate-900 pb-20 text-slate-300 md:pb-0">
+    <footer className="mt-auto border-t border-white/5 bg-[#0b0b0c] pb-20 text-slate-300 md:pb-0">
       <div className="container py-12 md:py-14">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-12">
           <div className="lg:col-span-4">
@@ -83,7 +85,7 @@ export default function Footer() {
                   target={href.startsWith('http') ? '_blank' : undefined}
                   rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
                   aria-label={label}
-                  className="grid h-10 w-10 place-items-center rounded-full bg-white/10 text-white transition hover:bg-brand"
+                  className="grid h-10 w-10 place-items-center rounded-full bg-white/10 text-brand-foreground transition hover:bg-brand"
                 >
                   <Icon className="h-4 w-4" />
                 </a>
@@ -185,8 +187,8 @@ export default function Footer() {
           <p>&copy; {new Date().getFullYear()} Kbee Computers. All rights reserved.</p>
           <p>
             Developed by{' '}
-            <a href="https://owusu-portfolio-site.vercel.app/" target="_blank" rel="noopener noreferrer" className="font-semibold text-slate-300 transition hover:text-brand">
-              Prince Owusu
+            <a href="https://amazingladstech.duckdns.org/" target="_blank" rel="noopener noreferrer" className="font-semibold text-brand transition hover:underline">
+              Amazing Lads Tech
             </a>
           </p>
         </div>

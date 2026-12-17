@@ -92,7 +92,7 @@ export default function RelatedProductsRail(props: Props) {
       <h2 className="mb-6 text-2xl font-bold sm:text-3xl">{dynamicTitle}</h2>
 
       {/* 2 columns on mobile, 5 on desktop */}
-      <div className="grid grid-cols-2 gap-4 sm:gap-6 lg:grid-cols-5">
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
         {items.map((p) => (
           <div key={p.id} className="h-full">
             <ProductCard product={p} />

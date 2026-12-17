@@ -224,7 +224,7 @@ export default function CountdownBanner() {
               <Link href={finished ? '/shop' : deal.href} className="inline-block">
                 <Button
                   disabled={finished}
-                  className="mt-5 rounded-full bg-brand px-6 py-4 font-bold text-brand-foreground shadow-sm transition hover:bg-brand/90 hover:shadow-md disabled:bg-gray-400 disabled:text-white"
+                  className="mt-5 rounded-full bg-brand px-6 py-4 font-bold text-brand-foreground shadow-sm transition hover:bg-brand/90 hover:shadow-md disabled:bg-gray-400 disabled:text-brand-foreground"
                 >
                   {finished ? 'Offer Ended' : deal.ctaText}
                 </Button>

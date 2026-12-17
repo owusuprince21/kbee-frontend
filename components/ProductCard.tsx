@@ -26,11 +26,19 @@ export function getApiMessage(err: unknown, fallback: string) {
 }
 
 /** Ratings line: stars, average and review count. */
-export function RatingLine({ product, size = 13 }: { product: Product; size?: number }) {
+export function RatingLine({ product, size = 13, compact = false }: { product: Product; size?: number; compact?: boolean }) {
   const count = Number(product.review_count || 0);
   const avg = product.average_rating;
   if (!count || avg == null) {
-    return <span className="text-xs text-muted-foreground">No reviews yet</span>;
+    return compact ? null : <span className="text-xs text-muted-foreground">No reviews yet</span>;
+  }
+  if (compact) {
+    return (
+      <div className="flex items-center gap-1 text-xs text-muted-foreground">
+        <Stars rating={avg} size={12} />
+        <span>({count})</span>
+      </div>
+    );
   }
   return (
     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted-foreground">
@@ -44,12 +52,13 @@ export function RatingLine({ product, size = 13 }: { product: Product; size?: nu
   );
 }
 
-export function PriceLine({ product, size = 'md' }: { product: Product; size?: 'md' | 'lg' }) {
+export function PriceLine({ product, size = 'md' }: { product: Product; size?: 'sm' | 'md' | 'lg' }) {
   const { price, final, hasDiscount } = productPrice(product);
+  const big = size === 'lg' ? 'text-2xl md:text-3xl' : size === 'sm' ? 'text-base' : 'text-lg';
   return (
-    <div className="flex flex-wrap items-baseline gap-x-2">
-      {hasDiscount ? <span className="text-sm text-muted-foreground line-through">{formatGHS(price)}</span> : null}
-      <span className={`font-bold text-success ${size === 'lg' ? 'text-2xl md:text-3xl' : 'text-lg'}`}>{formatGHS(final)}</span>
+    <div className={`flex flex-wrap items-baseline ${size === 'sm' ? 'gap-x-1.5' : 'gap-x-2'}`}>
+      <span className={`font-bold text-foreground ${big}`}>{formatGHS(final)}</span>
+      {hasDiscount ? <span className={`${size === 'sm' ? 'text-xs' : 'text-sm'} text-muted-foreground line-through`}>{formatGHS(price)}</span> : null}
     </div>
   );
 }
@@ -83,26 +92,26 @@ export default function ProductCard({ product }: { product: Product }) {
   };
 
   return (
-    <article className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card shadow-sm transition duration-300 hover:-translate-y-1 hover:border-foreground/20 hover:shadow-xl">
+    <article className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-border bg-card transition duration-300 hover:-translate-y-0.5 hover:border-brand hover:shadow-lg">
       <Link href={href} onClick={() => addRecentlyViewedShallow(product)} onMouseEnter={warm} onFocus={warm} onTouchStart={warm} className="block" aria-label={product.name}>
-        <div className="img-panel relative aspect-square overflow-hidden">
+        <div className="img-panel relative aspect-[4/3] overflow-hidden">
           <Image
             src={cover}
             alt={product.name}
             fill
             sizes="(max-width:640px) 50vw, (max-width:1024px) 33vw, 25vw"
-            className={`object-contain p-4 transition-transform duration-500 group-hover:scale-105 ${inStock ? '' : 'opacity-50 grayscale'}`}
+            className={`object-contain p-3 transition-transform duration-500 group-hover:scale-105 ${inStock ? '' : 'opacity-50 grayscale'}`}
           />
           {!inStock ? (
             <span className="absolute inset-x-0 bottom-3 mx-auto w-fit rounded-full bg-slate-900/90 px-3 py-1 text-xs font-semibold text-white">Out of stock</span>
           ) : null}
           {hasDiscount && inStock ? (
-            <span className="absolute right-2.5 top-2.5 rounded-md bg-brand px-2 py-1 text-xs font-bold text-brand-foreground shadow">{percent}% off</span>
+            <span className="absolute right-2 top-2 rounded-md bg-brand px-1.5 py-0.5 text-[11px] font-bold text-brand-foreground">-{percent}%</span>
           ) : null}
           {product.condition === 'UK Used' ? (
-            <span className="absolute bottom-2.5 left-2.5 rounded-md bg-slate-900/80 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">UK Used</span>
+            <span className="absolute bottom-2 left-2 rounded bg-[#0b0b0c]/85 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">UK Used</span>
           ) : product.condition === 'New' ? (
-            <span className="absolute bottom-2.5 left-2.5 rounded-md bg-emerald-600/90 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">Brand new</span>
+            <span className="absolute bottom-2 left-2 rounded bg-emerald-600/90 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white">Brand new</span>
           ) : null}
         </div>
       </Link>
@@ -113,31 +122,32 @@ export default function ProductCard({ product }: { product: Product }) {
         disabled={wish.pending}
         aria-label={wish.inWishlist ? 'Remove from wishlist' : 'Add to wishlist'}
         aria-pressed={wish.inWishlist}
-        className={`absolute left-2.5 top-2.5 grid h-9 w-9 place-items-center rounded-full bg-white/90 text-slate-700 shadow transition hover:bg-[#ffffff] hover:text-brand focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100 ${
+        className={`absolute left-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-white/90 text-slate-700 shadow transition hover:bg-[#ffffff] hover:text-brand-ink focus-visible:opacity-100 md:opacity-0 md:group-hover:opacity-100 ${
           wish.inWishlist ? 'md:opacity-100' : ''
         }`}
       >
-        <Heart className={`h-[18px] w-[18px] ${wish.inWishlist ? 'fill-brand text-brand' : ''}`} />
+        <Heart className={`h-4 w-4 ${wish.inWishlist ? 'fill-brand text-brand-ink' : ''}`} />
       </button>
 
-      <div className="flex flex-1 flex-col gap-2 p-3.5 sm:p-4">
-        {category ? <span className="text-xs font-medium text-info">{category}</span> : null}
-        <Link href={href} onClick={() => addRecentlyViewedShallow(product)} className="line-clamp-2 min-h-[2.5rem] text-[15px] font-medium leading-snug transition hover:text-brand">
+      <div className="flex flex-1 flex-col gap-1 p-3">
+        {category ? <span className="truncate text-[11px] font-medium uppercase tracking-wide text-muted-foreground">{category}</span> : null}
+        <Link href={href} onClick={() => addRecentlyViewedShallow(product)} className="line-clamp-2 min-h-[2.5rem] text-sm font-medium leading-5 transition hover:text-brand-ink">
           {product.name}
         </Link>
-        <RatingLine product={product} />
-        <div className="mt-auto pt-1">
-          <PriceLine product={product} />
+        <RatingLine product={product} compact />
+        <div className="mt-auto flex items-end justify-between gap-2 pt-1.5">
+          <PriceLine product={product} size="sm" />
+          <button
+            type="button"
+            onClick={onAdd}
+            disabled={!inStock || addToCart.isPending}
+            aria-label={!inStock ? 'Sold out' : `Add ${product.name} to cart`}
+            title={!inStock ? 'Sold out' : 'Add to cart'}
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-brand text-brand-foreground transition hover:scale-105 hover:bg-[#0b0b0c] hover:text-brand active:scale-95 disabled:cursor-not-allowed disabled:bg-muted disabled:text-muted-foreground disabled:hover:scale-100"
+          >
+            <ShoppingCart className={`h-4 w-4 ${addToCart.isPending ? 'animate-pulse' : ''}`} />
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={onAdd}
-          disabled={!inStock || addToCart.isPending}
-          className="mt-1 inline-flex h-10 items-center justify-center gap-2 rounded-lg border border-border bg-background text-sm font-semibold transition hover:border-foreground hover:bg-foreground hover:text-background disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-border disabled:hover:bg-background disabled:hover:text-foreground"
-        >
-          <ShoppingCart className="h-4 w-4" />
-          {!inStock ? 'Sold out' : addToCart.isPending ? 'Adding…' : 'Add to cart'}
-        </button>
       </div>
     </article>
   );
@@ -146,13 +156,15 @@ export default function ProductCard({ product }: { product: Product }) {
 export function ProductCardSkeleton() {
   return (
     <div className="overflow-hidden rounded-xl border border-border bg-card">
-      <div className="skeleton aspect-square rounded-none" />
-      <div className="space-y-3 p-4">
+      <div className="skeleton aspect-[4/3] rounded-none" />
+      <div className="space-y-2 p-3">
         <div className="skeleton h-3 w-1/3" />
         <div className="skeleton h-4 w-full" />
         <div className="skeleton h-4 w-2/3" />
-        <div className="skeleton h-5 w-1/2" />
-        <div className="skeleton h-10 w-full" />
+        <div className="flex items-center justify-between pt-1">
+          <div className="skeleton h-5 w-1/2" />
+          <div className="skeleton h-9 w-9 rounded-full" />
+        </div>
       </div>
     </div>
   );

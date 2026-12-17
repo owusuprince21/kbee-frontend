@@ -173,7 +173,7 @@ export default function WishlistPage() {
         <h1 className="mb-4 text-3xl font-bold">Your Wishlist</h1>
         <p className="mb-6 text-gray-600">Your wishlist is empty</p>
         <Link href="/shop">
-          <Button className="bg-brand text-white hover:bg-brand/90">
+          <Button className="bg-brand text-brand-foreground hover:bg-brand/90">
             Continue Shopping
           </Button>
         </Link>
@@ -244,7 +244,7 @@ export default function WishlistPage() {
               <div className="p-3">
                 <Link href={`/product/${p.slug}`}>
                   <h3
-                    className="mb-2 line-clamp-2 text-[13px] font-semibold leading-[1.25] pb-[1px] sm:text-sm hover:text-brand"
+                    className="mb-2 line-clamp-2 text-[13px] font-semibold leading-[1.25] pb-[1px] sm:text-sm hover:text-brand-ink"
                     title={p.name}
                   >
                     {p.name}
@@ -258,7 +258,7 @@ export default function WishlistPage() {
                       <span className="text-xs text-gray-400 line-through leading-none">
                         {formatGHS(price)}
                       </span>
-                      <span className="mt-1 text-lg font-bold text-brand">
+                      <span className="mt-1 text-lg font-bold text-brand-ink">
                         {formatGHS(discount)}
                       </span>
                     </div>
@@ -272,7 +272,7 @@ export default function WishlistPage() {
                 {p.is_in_stock && (
                   <Button
                     onClick={() => handleAddToCart(p)}
-                    className="h-9 w-full bg-brand text-sm text-white hover:bg-brand/90"
+                    className="h-9 w-full bg-brand text-sm text-brand-foreground hover:bg-brand/90"
                     size="sm"
                   >
                     Add to Cart

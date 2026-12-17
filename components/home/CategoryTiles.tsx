@@ -46,7 +46,7 @@ export default function CategoryTiles() {
                 </span>
                 <span className="flex items-center justify-between gap-2 px-4 py-3.5">
                   <span className="font-semibold">{c.name}</span>
-                  <ArrowUpRight className="h-4 w-4 text-muted-foreground transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand" />
+                  <ArrowUpRight className="h-4 w-4 text-muted-foreground transition group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-brand-ink" />
                 </span>
               </Link>
             ))}

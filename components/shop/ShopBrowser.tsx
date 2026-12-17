@@ -206,7 +206,7 @@ export default function ShopBrowser({ title, subtitle, fixedCategory, fixedBrand
               >
                 <SlidersHorizontal className="h-4 w-4" />
                 Filters
-                {activeChips.length ? <span className="grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[11px] font-bold text-white">{activeChips.length}</span> : null}
+                {activeChips.length ? <span className="grid h-5 min-w-5 place-items-center rounded-full bg-brand px-1 text-[11px] font-bold text-brand-foreground">{activeChips.length}</span> : null}
               </button>
               <label className="sr-only" htmlFor="sort">
                 Sort products
@@ -251,7 +251,7 @@ export default function ShopBrowser({ title, subtitle, fixedCategory, fixedBrand
                   <X className="h-3.5 w-3.5" />
                 </button>
               ))}
-              <button onClick={clearAll} className="px-2 text-sm font-medium text-brand hover:underline">
+              <button onClick={clearAll} className="px-2 text-sm font-medium text-brand-ink hover:underline">
                 Clear all
               </button>
             </div>
@@ -266,7 +266,7 @@ export default function ShopBrowser({ title, subtitle, fixedCategory, fixedBrand
               </button>
             </div>
           ) : initialLoading ? (
-            <div className="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 xl:grid-cols-4">
               {Array.from({ length: 6 }).map((_, i) => (
                 <ProductCardSkeleton key={i} />
               ))}
@@ -293,7 +293,7 @@ export default function ShopBrowser({ title, subtitle, fixedCategory, fixedBrand
               ))}
             </div>
           ) : (
-            <div className={`grid grid-cols-2 gap-3 transition-opacity sm:gap-5 xl:grid-cols-3 ${products.isPlaceholderData ? 'opacity-60' : ''}`}>
+            <div className={`grid grid-cols-2 gap-3 transition-opacity sm:grid-cols-3 sm:gap-4 xl:grid-cols-4 ${products.isPlaceholderData ? 'opacity-60' : ''}`}>
               {items.map((p) => (
                 <ProductCard key={p.id} product={p} />
               ))}

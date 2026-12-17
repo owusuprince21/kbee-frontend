@@ -23,14 +23,14 @@ export default function AnnouncementBar() {
   if (!hydrated || dismissed || storedDismissed) return null;
 
   return (
-    <div className="relative bg-slate-950 text-xs text-slate-200 dark:bg-brand dark:text-white">
+    <div className="relative bg-[#0b0b0c] text-xs text-white">
       <div className="container flex items-center justify-center gap-4 py-2 pr-10 text-center sm:gap-8">
         <span className="inline-flex items-center gap-1.5">
-          <Truck className="h-3.5 w-3.5 shrink-0" />
+          <Truck className="h-3.5 w-3.5 shrink-0 text-brand" />
           <span>Nationwide delivery across Ghana</span>
         </span>
         <a href={`tel:${PHONE.replace(/\s/g, '')}`} className="hidden items-center gap-1.5 hover:underline sm:inline-flex">
-          <Phone className="h-3.5 w-3.5" />
+          <Phone className="h-3.5 w-3.5 text-brand" />
           {PHONE}
         </a>
         <Link href="/shop" className="hidden font-semibold underline-offset-2 hover:underline md:inline">
@@ -46,7 +46,7 @@ export default function AnnouncementBar() {
             sessionStorage.setItem(KEY, '1');
           } catch {}
         }}
-        className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full hover:bg-white/15"
+        className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-full hover:bg-white/10"
       >
         <X className="h-4 w-4" />
       </button>

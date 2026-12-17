@@ -99,7 +99,7 @@ export default function FilterPanel({
       <div className="mb-2 flex items-center justify-between">
         <h2 className="text-lg font-bold">Filter products</h2>
         {activeCount > 0 ? (
-          <button type="button" onClick={onClear} className="text-sm font-medium text-brand hover:underline">
+          <button type="button" onClick={onClear} className="text-sm font-medium text-brand-ink hover:underline">
             Clear all
           </button>
         ) : null}

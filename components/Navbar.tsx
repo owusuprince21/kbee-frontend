@@ -305,7 +305,7 @@ export default function Navbar() {
           ].map(({ href, label, Icon, count }) => {
             const active = href !== '#search' && isActive(href);
             const inner = (
-              <span className={`relative flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${active ? 'text-brand' : 'text-muted-foreground'}`}>
+              <span className={`relative flex flex-col items-center gap-0.5 py-2 text-[11px] font-medium ${active ? 'text-brand-ink' : 'text-muted-foreground'}`}>
                 <span className="relative">
                   <Icon className="h-5 w-5" />
                   {count ? <Badge count={count} /> : null}

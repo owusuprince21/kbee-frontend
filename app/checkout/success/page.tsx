@@ -171,7 +171,7 @@ function CheckoutSuccessContent() {
         ) : null}
 
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-          <Button asChild className="bg-brand text-white hover:bg-brand/90">
+          <Button asChild className="bg-brand text-brand-foreground hover:bg-brand/90">
             <Link href="/">Go Home</Link>
           </Button>
           <Button asChild variant="outline">

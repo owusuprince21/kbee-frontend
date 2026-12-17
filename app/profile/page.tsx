@@ -142,8 +142,8 @@ const statusBadgeCls = (s?: string) => {
     processing:  'bg-info/15 text-info',
     paid:        'bg-emerald-100 text-emerald-700',
     completed:   'bg-emerald-100 text-emerald-700',
-    shipped:     'bg-brand/10 text-brand',
-    'in-transit':'bg-brand/10 text-brand',
+    shipped:     'bg-brand/10 text-brand-ink',
+    'in-transit':'bg-brand/10 text-brand-ink',
     delivered:   'bg-green-100 text-green-700',
     cancelled:   'bg-rose-100 text-rose-700',
     failed:      'bg-rose-100 text-rose-700',
@@ -491,14 +491,14 @@ export default function ProfilePage() {
             <div className="rounded-lg border bg-white p-6 text-center">
               <p className="mb-3 text-gray-600">Orders aren’t available yet. Check back soon.</p>
               <Link href="/shop">
-                <Button className="bg-brand text-white hover:bg-brand/90">Go shopping</Button>
+                <Button className="bg-brand text-brand-foreground hover:bg-brand/90">Go shopping</Button>
               </Link>
             </div>
           ) : orders.length === 0 ? (
             <div className="rounded-lg border bg-white p-6 text-center">
               <p className="mb-3 text-gray-600">You haven’t placed any orders yet.</p>
               <Link href="/shop">
-                <Button className="bg-brand text-white hover:bg-brand/90">Go shopping</Button>
+                <Button className="bg-brand text-brand-foreground hover:bg-brand/90">Go shopping</Button>
               </Link>
             </div>
           ) : (
@@ -812,7 +812,7 @@ function AddressesPanel(props: {
           <Button
             onClick={isEditing ? onUpdate : onAdd}
             disabled={adding || updating}
-            className="w-full bg-brand text-white hover:bg-brand/90"
+            className="w-full bg-brand text-brand-foreground hover:bg-brand/90"
           >
             {isEditing ? (updating ? 'Saving…' : 'Save address') : (adding ? 'Adding…' : 'Add address')}
           </Button>

@@ -69,7 +69,7 @@ export default function Testimonials() {
             const photo = r.customer?.photo_url;
             return (
               <figure key={r.id} className="flex w-[85%] shrink-0 snap-start flex-col rounded-xl border border-border bg-card p-6 shadow-sm sm:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)]">
-                <Quote className="h-7 w-7 text-brand/60" />
+                <Quote className="h-7 w-7 text-brand-ink/60" />
                 <Stars rating={Number(r.rating)} size={16} className="mt-3" />
                 <blockquote className="mt-3 line-clamp-5 flex-1 text-sm leading-6 text-foreground/85">{r.comment}</blockquote>
                 <figcaption className="mt-5 flex items-center gap-3 border-t border-border pt-4">
@@ -80,7 +80,7 @@ export default function Testimonials() {
                     <span className="block truncate text-sm font-semibold">{name}</span>
                     {r.product_name ? (
                       r.product_slug ? (
-                        <Link href={`/product/${r.product_slug}`} className="block truncate text-xs text-muted-foreground hover:text-brand">
+                        <Link href={`/product/${r.product_slug}`} className="block truncate text-xs text-muted-foreground hover:text-brand-ink">
                           on {r.product_name}
                         </Link>
                       ) : (

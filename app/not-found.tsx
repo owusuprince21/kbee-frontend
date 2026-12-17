@@ -19,7 +19,7 @@ export default function NotFound() {
       <div aria-hidden className="absolute -right-24 bottom-0 h-72 w-72 rounded-full bg-blue-500/15 blur-3xl" />
 
       <div className="relative mx-auto max-w-xl text-center">
-        <p className="text-8xl font-extrabold tracking-tight text-brand/90 sm:text-9xl">404</p>
+        <p className="text-8xl font-extrabold tracking-tight text-brand-ink/90 sm:text-9xl">404</p>
         <h1 className="mt-2 text-3xl font-bold sm:text-4xl">We can’t find that page</h1>
         <p className="mx-auto mt-3 max-w-md text-muted-foreground">
           The link may be broken, or the product might no longer be available. Try searching, or head back to the shop.

@@ -207,7 +207,12 @@ function SignInInner() {
         await configurePrivateAuthPersistence().catch(() => {});
         const result = await getRedirectResultOnce();
         if (!active) return;
-        if (result?.user) await finishSignIn(result.user);
+        if (result?.user) {
+          await finishSignIn(result.user);
+        } else if (auth.currentUser && !useAuthStore.getState().user) {
+          // Firebase restored the session but the store doesn't know yet (e.g. result already consumed)
+          await finishSignIn(auth.currentUser);
+        }
       } catch (err) {
         if (active) await fail(err);
       } finally {
@@ -312,7 +317,7 @@ function SignInInner() {
     return (
       <div className="grid min-h-[70dvh] place-items-center px-4">
         <div className="text-center">
-          <Loader2 className="mx-auto h-10 w-10 animate-spin text-brand" />
+          <Loader2 className="mx-auto h-10 w-10 animate-spin text-brand-ink" />
           <p className="mt-4 font-semibold">Signing you in…</p>
           <p className="mt-1 text-sm text-muted-foreground">Just a moment while we set up your account.</p>
         </div>
@@ -337,7 +342,7 @@ function SignInInner() {
             <h2 className="text-balance text-4xl font-extrabold leading-tight xl:text-5xl">
               Your next laptop,
               <br />
-              <span className="text-brand">one sign-in away.</span>
+              <span className="text-brand-ink">one sign-in away.</span>
             </h2>
             <ul className="mt-8 space-y-4 text-slate-200">
               {[
@@ -347,7 +352,7 @@ function SignInInner() {
               ].map(({ Icon, text }) => (
                 <li key={text} className="flex items-center gap-3">
                   <span className="grid h-9 w-9 place-items-center rounded-full bg-white/10">
-                    <Icon className="h-[18px] w-[18px] text-brand" />
+                    <Icon className="h-[18px] w-[18px] text-brand-ink" />
                   </span>
                   {text}
                 </li>
@@ -407,7 +412,7 @@ function SignInInner() {
               <Check className="mx-auto h-8 w-8 text-success" />
               <p className="mt-3 font-semibold">Check your inbox</p>
               <p className="mt-1 text-sm text-muted-foreground">If an account exists for {form.email.trim()}, a password reset link is on its way. It may take a minute and can land in spam.</p>
-              <button type="button" onClick={() => switchMode('signin')} className="mt-4 text-sm font-semibold text-brand hover:underline">
+              <button type="button" onClick={() => switchMode('signin')} className="mt-4 text-sm font-semibold text-brand-ink hover:underline">
                 Back to sign in
               </button>
             </div>
@@ -453,7 +458,7 @@ function SignInInner() {
                   ) : null}
                   {mode === 'signin' ? (
                     <div className="mt-2 text-right">
-                      <button type="button" onClick={() => switchMode('reset')} className="text-sm font-medium text-brand hover:underline">
+                      <button type="button" onClick={() => switchMode('reset')} className="text-sm font-medium text-brand-ink hover:underline">
                         Forgot password?
                       </button>
                     </div>

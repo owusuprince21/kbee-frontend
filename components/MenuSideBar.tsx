@@ -57,7 +57,7 @@ function Row({ href, icon: Icon, children, onClick }: { href: string; icon?: any
       className="group flex items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium text-foreground/85 transition hover:bg-muted hover:text-foreground"
     >
       <span className="flex items-center gap-3">
-        {Icon ? <Icon className="h-[18px] w-[18px] text-muted-foreground transition group-hover:text-brand" /> : null}
+        {Icon ? <Icon className="h-[18px] w-[18px] text-muted-foreground transition group-hover:text-brand-ink" /> : null}
         {children}
       </span>
       <ChevronRight className="h-4 w-4 text-muted-foreground/50 transition group-hover:translate-x-0.5 group-hover:text-foreground" />

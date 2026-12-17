@@ -104,7 +104,7 @@ const statusBadgeClass = (status?: string | null) => {
     processing: 'bg-indigo-50 text-info ring-border',
     paid: 'bg-emerald-50 text-emerald-700 ring-emerald-100',
     packaged: 'bg-slate-50 text-slate-800 ring-slate-100',
-    shipped: 'bg-brand/10 text-brand ring-brand/20',
+    shipped: 'bg-brand/10 text-brand-ink ring-brand/20',
     delivered: 'bg-green-50 text-green-700 ring-green-100',
     cancelled: 'bg-rose-50 text-rose-700 ring-rose-100',
     failed: 'bg-rose-50 text-rose-700 ring-rose-100',
@@ -276,7 +276,7 @@ export default function OrderDetailPage() {
                 const waiting = currentRank < index;
                 const completeClass = isDelivered
                   ? 'bg-green-600 text-white ring-green-100'
-                  : 'bg-brand text-white ring-brand/20';
+                  : 'bg-brand text-brand-foreground ring-brand/20';
                 const connectorClass = currentRank > index
                   ? isDelivered
                     ? 'bg-green-600'
@@ -315,7 +315,7 @@ export default function OrderDetailPage() {
                       </div>
                       <p className="mt-1 text-xs leading-5 text-gray-500">{step.description}</p>
                       {current ? (
-                        <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-slate-50 px-2 py-1 text-xs font-medium text-brand">
+                        <div className="mt-2 inline-flex items-center gap-1 rounded-full bg-slate-50 px-2 py-1 text-xs font-medium text-brand-ink">
                           <Clock3 className="h-3.5 w-3.5" />
                           Current step
                         </div>
@@ -354,7 +354,7 @@ export default function OrderDetailPage() {
           <Button
             type="button"
             onClick={() => loadOrder()}
-            className="bg-brand text-white hover:bg-brand/90"
+            className="bg-brand text-brand-foreground hover:bg-brand/90"
           >
             Refresh
           </Button>

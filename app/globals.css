@@ -4,43 +4,45 @@
 
 /* =========================================================================
    Kbee Computers design tokens
-   Dark is the default theme; light and "system" are available from the
-   header toggle. To re-brand, change --brand (accent) below.
+   The storefront is light-only. Colours follow the Kbee logo / admin:
+   --brand (yellow) for fills, --brand-ink for yellow-ish text on white.
    ========================================================================= */
 @layer base {
   :root {
-    /* Light */
+    /* Kbee palette (matches the logo and the admin dashboard):
+       yellow #ffcc00, ink #0b0b0c, warm off-white #f5f5f2, line #ebebe8 */
     --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    --foreground: 225 8% 10%;
     --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card-foreground: 225 8% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
-    --primary: 222.2 47.4% 11.2%;
-    --primary-foreground: 210 40% 98%;
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 40%;
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 88%;
-    --ring: 215 20.2% 55%;
+    --popover-foreground: 225 8% 10%;
+    --primary: 240 4% 4%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 60 9% 95%;
+    --secondary-foreground: 225 8% 10%;
+    --muted: 60 9% 95%;
+    --muted-foreground: 220 4% 40%;
+    --accent: 48 100% 94%;
+    --accent-foreground: 240 4% 4%;
+    --destructive: 4 76% 40%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 60 5% 91%;
+    --input: 60 4% 86%;
+    --ring: 48 100% 45%;
     --radius: 0.75rem;
 
-    /* Brand accent: tags, section bars, highlights */
-    --brand: 349 78% 52%;
-    --brand-foreground: 0 0% 100%;
-    /* Page sections that sit on a tinted band (e.g. "Best Deals") */
-    --section: 214.3 31.8% 91.4%;
-    --section-alt: 210 40% 96.1%;
+    /* Brand accent: Kbee yellow with ink-black text on it */
+    --brand: 48 100% 50%;
+    --brand-foreground: 240 4% 4%;
+    /* Readable "yellow" for text and icons on white */
+    --brand-ink: 44 100% 30%;
+    /* Tinted bands (e.g. "Best deals") */
+    --section: 60 9% 95%;
+    --section-alt: 60 14% 97%;
     --header: 0 0% 100%;
-    /* Price + positive states */
-    --success: 142 71% 38%;
-    --info: 217 91% 55%;
+    --success: 142 71% 32%;
+    --info: 217 91% 50%;
   }
 
   .dark {
@@ -64,8 +66,9 @@
     --input: 217.2 32.6% 22%;
     --ring: 212.7 26.8% 83.9%;
 
-    --brand: 349 80% 56%;
-    --brand-foreground: 0 0% 100%;
+    --brand: 48 100% 50%;
+    --brand-foreground: 240 4% 4%;
+    --brand-ink: 48 100% 50%;
     --section: 217.2 32.6% 17.5%;
     --section-alt: 222.2 47.4% 8%;
     --header: 222.2 84% 4.9%;
@@ -224,4 +227,56 @@
 .dark input:-webkit-autofill {
   -webkit-text-fill-color: hsl(var(--foreground));
   box-shadow: 0 0 0 1000px hsl(var(--card)) inset;
+}
+
+/* Dark Kbee hero used by About, Contact, FAQ and policy pages:
+   ink background, soft drifting yellow glows and a faint dot grid. */
+.page-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: #0b0b0c;
+  color: #fff;
+}
+.page-hero::before,
+.page-hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border-radius: 9999px;
+  filter: blur(70px);
+  pointer-events: none;
+}
+.page-hero::before {
+  width: 28rem;
+  height: 28rem;
+  left: -8rem;
+  top: -12rem;
+  background: rgba(255, 204, 0, 0.28);
+  animation: drift 18s ease-in-out infinite;
+}
+.page-hero::after {
+  width: 24rem;
+  height: 24rem;
+  right: -6rem;
+  bottom: -12rem;
+  background: rgba(255, 204, 0, 0.16);
+  animation: drift 24s ease-in-out infinite reverse;
+}
+.page-hero > * {
+  position: relative;
+}
+.page-hero-grid {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  opacity: 0.25;
+  background-image: radial-gradient(rgba(255, 255, 255, 0.18) 1px, transparent 1px);
+  background-size: 22px 22px;
+  pointer-events: none;
+}
+@keyframes drift {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(60px, -40px) scale(1.15); }
+  66% { transform: translate(-40px, 30px) scale(0.9); }
 }
