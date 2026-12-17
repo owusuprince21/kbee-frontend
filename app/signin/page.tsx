@@ -21,8 +21,10 @@ import {
   signOut,
   updateProfile,
 } from '@/lib/firebase';
-import { clearGuestId, getStoredGuestId, http } from '@/lib/api/http';
+import { clearGuestId } from '@/lib/api/http';
 import { useAuthStore } from '@/store/authStore';
+import { useHydrated } from '@/hooks/useHydrated';
+import { GOOGLE_PENDING_KEY, syncCustomer } from '@/lib/customerSync';
 import type { User } from '@/lib/types';
 
 const NEXT_KEY = 'kbee-signin-next';
@@ -153,6 +155,7 @@ function SignInInner() {
   const [form, setForm] = useState({ name: '', email: '', password: '' });
   const [errors, setErrors] = useState<{ name?: string; email?: string; password?: string; form?: string }>({});
   const [resetSent, setResetSent] = useState(false);
+  const hydrated = useHydrated();
 
   const set = (k: 'name' | 'email' | 'password') => (e: React.ChangeEvent<HTMLInputElement>) => {
     setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -163,18 +166,7 @@ function SignInInner() {
   const finishSignIn = useCallback(
     async (firebaseUser: FirebaseUser) => {
       setBusy('finishing');
-      const token = await firebaseUser.getIdToken(true);
-      const guestId = getStoredGuestId();
-      const customer = await http('/api/customers/me/', {
-        method: 'PATCH',
-        headers: { Authorization: `Bearer ${token}`, ...(guestId ? { 'X-Guest-ID': guestId } : {}) },
-        allowGuest: false,
-        body: {
-          email: firebaseUser.email || '',
-          full_name: firebaseUser.displayName || '',
-          photo_url: firebaseUser.photoURL || '',
-        },
-      });
+      const customer = await syncCustomer(firebaseUser);
       setUser(userFromCustomer(customer));
       setToken(null);
       clearGuestId();
@@ -216,6 +208,9 @@ function SignInInner() {
       } catch (err) {
         if (active) await fail(err);
       } finally {
+        try {
+          sessionStorage.removeItem(GOOGLE_PENDING_KEY);
+        } catch {}
         if (active) setInitializing(false);
       }
     })();
@@ -295,6 +290,7 @@ function SignInInner() {
       } else {
         try {
           sessionStorage.setItem(NEXT_KEY, nextUrl);
+          sessionStorage.setItem(GOOGLE_PENDING_KEY, '1');
         } catch {}
         await signInWithRedirect(auth, provider); // navigates away; the result is handled on return
       }
@@ -313,7 +309,14 @@ function SignInInner() {
   const strength = passwordStrength(form.password);
   const loading = busy !== null || initializing;
 
-  if (busy === 'finishing') {
+  let returningFromGoogle = false;
+  if (hydrated && initializing) {
+    try {
+      returningFromGoogle = sessionStorage.getItem(GOOGLE_PENDING_KEY) === '1';
+    } catch {}
+  }
+
+  if (busy === 'finishing' || returningFromGoogle) {
     return (
       <div className="grid min-h-[70dvh] place-items-center px-4">
         <div className="text-center">
@@ -327,6 +330,9 @@ function SignInInner() {
 
   return (
     <div className="grid min-h-[calc(100dvh-5rem)] lg:grid-cols-2">
+      <link rel="preconnect" href="https://identitytoolkit.googleapis.com" />
+      <link rel="preconnect" href="https://securetoken.googleapis.com" />
+      <link rel="preconnect" href="https://apis.google.com" />
       {/* Brand panel */}
       <aside className="relative hidden overflow-hidden bg-slate-900 text-white lg:block">
         <div aria-hidden className="absolute -right-24 -top-24 h-96 w-96 rounded-full bg-brand/25 blur-3xl" />

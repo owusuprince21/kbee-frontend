@@ -3,7 +3,8 @@ import { useEffect } from 'react';
 import { onAuthStateChanged, type User as FirebaseUser } from 'firebase/auth';
 import { auth, clearLegacyAuthStorage, configurePrivateAuthPersistence, usesMemoryAuthPersistence } from '@/lib/firebase';
 import { useAuthStore } from '@/store/authStore';
-import { clearGuestId, getStoredGuestId, http } from '@/lib/api/http';
+import { clearGuestId, http } from '@/lib/api/http';
+import { syncCustomer } from '@/lib/customerSync';
 import type { User } from '@/lib/types';
 
 function userFromCustomer(customer: any): User {
@@ -16,20 +17,6 @@ function userFromCustomer(customer: any): User {
     displayName: customer.full_name || '',
     photoURL: customer.photo_url || '',
   };
-}
-
-async function syncFirebaseCustomer(firebaseUser: FirebaseUser, customerPayload: Record<string, string>) {
-  const token = await firebaseUser.getIdToken();
-  const guestId = getStoredGuestId();
-  return http('/api/customers/me/', {
-    method: 'PATCH',
-    headers: {
-      Authorization: `Bearer ${token}`,
-      ...(guestId ? { 'X-Guest-ID': guestId } : {}),
-    },
-    allowGuest: false,
-    body: customerPayload,
-  });
 }
 
 async function waitForFirebaseAuthRestore() {
@@ -61,12 +48,7 @@ export default function AuthBootstrap() {
     setAuthReady(false);
 
     const syncCurrentFirebaseUser = async (firebaseUser: FirebaseUser) => {
-      const payload = {
-        email: firebaseUser.email || '',
-        full_name: firebaseUser.displayName || '',
-        photo_url: firebaseUser.photoURL || '',
-      };
-      const customer = await syncFirebaseCustomer(firebaseUser, payload);
+      const customer = await syncCustomer(firebaseUser);
       if (!active) return;
       setUser(userFromCustomer(customer));
       setToken(null);
