@@ -2,6 +2,8 @@
 import { getApp, getApps, initializeApp } from "firebase/app";
 import {
   applyActionCode,
+  confirmPasswordReset,
+  verifyPasswordResetCode,
   browserLocalPersistence,
   getAuth,
   getRedirectResult,
@@ -122,4 +124,6 @@ export {
   sendPasswordResetEmail,
   sendEmailVerification,
   applyActionCode,
+  confirmPasswordReset,
+  verifyPasswordResetCode,
 };

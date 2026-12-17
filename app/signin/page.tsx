@@ -15,7 +15,6 @@ import {
   getRedirectResultOnce,
   provider,
   isUnverifiedPasswordUser,
-  sendPasswordResetEmail,
   signInWithPopup,
   signInWithRedirect,
   signOut,
@@ -160,6 +159,7 @@ function SignInInner() {
   const [resend, setResend] = useState<{ state: 'idle' | 'sending' | 'sent' | 'error'; message?: string; until?: number }>({ state: 'idle' });
   const [now, setNow] = useState(() => Date.now());
   const verifiedNotice = searchParams.get('verified') === '1';
+  const resetNotice = searchParams.get('reset') === '1';
   const hydrated = useHydrated();
 
   const set = (k: 'name' | 'email' | 'password') => (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -249,14 +249,12 @@ function SignInInner() {
     if (mode === 'reset') {
       setBusy('reset');
       try {
-        await sendPasswordResetEmail(auth, email);
+        // Branded email from our backend. It never reveals whether an account exists.
+        await http('/api/auth/send-password-reset/', { method: 'POST', body: { email }, allowGuest: false });
       } catch (err: any) {
-        // Don't reveal whether an account exists; only surface problems the user can act on.
-        if (['auth/invalid-email', 'auth/network-request-failed', 'auth/too-many-requests'].includes(err?.code)) {
-          setBusy(null);
-          setErrors({ form: mapFirebaseError(err.code) });
-          return;
-        }
+        setBusy(null);
+        setErrors({ form: err?.data?.detail || 'We could not send the email right now. Please try again in a moment.' });
+        return;
       }
       setBusy(null);
       setResetSent(true);
@@ -451,10 +449,13 @@ function SignInInner() {
             </>
           ) : null}
 
-          {verifiedNotice && !verifyFor && mode === 'signin' ? (
+          {(verifiedNotice || resetNotice) && !verifyFor && mode === 'signin' ? (
             <div role="status" className="mb-4 flex items-start gap-3 rounded-xl border border-success/40 bg-success/10 p-4 text-sm">
               <Check className="mt-0.5 h-5 w-5 shrink-0 text-success" />
-              <p><span className="font-semibold">Email verified.</span> Sign in with your email and password to continue.</p>
+              <p>
+                <span className="font-semibold">{resetNotice ? 'Password updated.' : 'Email verified.'}</span>{' '}
+                Sign in with your email and {resetNotice ? 'new password' : 'password'} to continue.
+              </p>
             </div>
           ) : null}
 
