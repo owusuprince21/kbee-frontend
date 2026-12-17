@@ -27,7 +27,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import ThemeToggle from '@/components/ThemeToggle';
 import AnnouncementBar from '@/components/AnnouncementBar';
 
 import { listCategories } from '@/lib/api/categories';
@@ -229,7 +228,6 @@ export default function Navbar() {
               <Search className="h-[18px] w-[18px]" />
             </button>
 
-            <ThemeToggle className="hidden sm:grid" />
 
             <Link href="/wishlist" className={`${iconBtn} hidden sm:grid`} aria-label="Wishlist">
               <Heart className="h-[18px] w-[18px]" />

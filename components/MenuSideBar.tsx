@@ -20,7 +20,6 @@ import {
   X,
 } from 'lucide-react';
 
-import ThemeToggle from '@/components/ThemeToggle';
 import { useAuthStore } from '@/store/authStore';
 
 interface MenuSidebarProps {
@@ -114,7 +113,6 @@ export default function MenuSidebar({ isOpen, onClose, categories = [] }: MenuSi
             </span>
           </Link>
           <div className="flex items-center gap-1">
-            <ThemeToggle />
             <button onClick={onClose} className="grid h-9 w-9 place-items-center rounded-full hover:bg-muted" aria-label="Close menu">
               <X className="h-5 w-5" />
             </button>

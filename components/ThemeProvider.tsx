@@ -7,9 +7,10 @@ export default function ThemeProvider({ children, ...props }: ComponentProps<typ
   return (
     <NextThemesProvider
       attribute="class"
-      defaultTheme="dark"
-      enableSystem
-      storageKey="kbee-theme"
+      defaultTheme="light"
+      enableSystem={false}
+      forcedTheme="light"
+      storageKey="kbee-theme-v2"
       disableTransitionOnChange
       {...props}
     >
