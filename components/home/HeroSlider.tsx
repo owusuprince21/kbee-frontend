@@ -40,7 +40,7 @@ function ProductSlide({ slide, active, first }: { slide: HeroSlide; active: bool
 
   return (
     <div className="container grid h-full content-start items-center gap-6 pb-16 pt-10 md:grid-cols-2 md:content-center md:gap-10 md:py-0">
-      <div className={`text-center md:pl-10 ${active ? 'animate-fade-up' : ''}`}>
+      <div className={`order-last text-center md:order-none md:pl-10 ${active ? 'animate-fade-up' : ''}`}>
         {slide.badge ? (
           <p className="mb-3 inline-flex items-center gap-2 text-sm font-semibold text-info md:text-base">
             <Rocket className="h-5 w-5 -rotate-12 animate-bounce text-brand-ink" />
@@ -62,21 +62,22 @@ function ProductSlide({ slide, active, first }: { slide: HeroSlide; active: bool
       </div>
 
       <div className="relative mx-auto h-64 w-full max-w-md sm:h-80 md:h-[420px] md:max-w-none">
-        {/* moving shapes behind the product */}
-        <div aria-hidden className="pointer-events-none absolute inset-0">
-          <span className="absolute left-[4%] top-[2%] h-[46%] w-[46%] rounded-full bg-brand animate-blob1" />
-          <span className="absolute bottom-[4%] right-[2%] h-[38%] w-[38%] rounded-full bg-[#0b0b0c] animate-blob2" />
-          <span className="absolute bottom-[10%] left-[12%] h-[20%] w-[20%] rounded-full bg-amber-300 animate-blob3" />
-          <span className="absolute left-[6%] top-[6%] h-[88%] w-[88%] rounded-full border-2 border-dashed border-brand/60 animate-[spin_40s_linear_infinite]" />
+        {/* three same-size circles on one spot behind the product; each drifts a little (reference style) */}
+        <div aria-hidden className="pointer-events-none absolute right-[8%] top-[6%] h-36 w-36 sm:h-48 sm:w-48 md:right-[10%] md:top-[8%] md:h-56 md:w-56">
+          <span className="absolute inset-0 rounded-full bg-[#0b0b0c] animate-blob1" />
+          <span className="absolute inset-0 rounded-full bg-amber-500 animate-blob2" />
+          <span className="absolute inset-0 rounded-full bg-brand animate-blob3" />
         </div>
-        <Image
-          src={img}
-          alt={slide.title}
-          fill
-          priority={first}
-          sizes="(max-width: 768px) 90vw, 45vw"
-          className={`relative z-10 object-contain drop-shadow-2xl ${active ? 'animate-pop' : ''}`}
-        />
+        <div className="absolute inset-0 z-10 rotate-6">
+          <Image
+            src={img}
+            alt={slide.title}
+            fill
+            priority={first}
+            sizes="(max-width: 768px) 90vw, 45vw"
+            className={`object-contain drop-shadow-2xl ${active ? 'animate-pop' : ''}`}
+          />
+        </div>
       </div>
     </div>
   );
@@ -86,7 +87,7 @@ function PromoSlide({ slide, active, first }: { slide: HeroSlide; active: boolea
   const img = norm(slide.image_url);
   return (
     <div className="relative h-full">
-      {img ? <Image src={img} alt="" fill priority={first} sizes="100vw" className={`object-cover ${active ? 'animate-kenburns' : ''}`} /> : null}
+      {img ? <Image src={img} alt="" fill priority={first} sizes="100vw" className="object-cover" /> : null}
       <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/55 to-black/10" />
       <div className="container relative flex h-full items-center py-10">
         <div className={`max-w-xl text-white md:max-w-2xl md:pl-10 ${active ? 'animate-fade-up' : ''}`}>
@@ -125,7 +126,7 @@ export default function HeroSlider({ slides, loading }: { slides: HeroSlide[]; l
 
   if (loading && !count) {
     return (
-      <section className="bg-gradient-to-br from-[#fffbea] via-[#f7f6f1] to-[#f2f1ec]">
+      <section className="bg-gradient-to-r from-slate-50 to-slate-100">
         <div className="container grid min-h-[520px] items-center gap-8 py-10 md:grid-cols-2">
           <div className="space-y-4">
             <div className="skeleton mx-auto h-5 w-40" />
@@ -142,7 +143,7 @@ export default function HeroSlider({ slides, loading }: { slides: HeroSlide[]; l
 
   return (
     <section
-      className="group relative isolate overflow-hidden bg-gradient-to-br from-[#fffbea] via-[#f7f6f1] to-[#f2f1ec]"
+      className="group relative overflow-hidden bg-gradient-to-r from-slate-50 to-slate-100"
       aria-roledescription="carousel"
       aria-label="Featured offers"
       onMouseEnter={() => setPaused(true)}
@@ -159,13 +160,6 @@ export default function HeroSlider({ slides, loading }: { slides: HeroSlide[]; l
         if (e.key === 'ArrowLeft') go(active - 1);
       }}
     >
-      {/* animated background: drifting soft orbs + faint dot grid */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
-        <span className="absolute -left-24 -top-24 h-80 w-80 rounded-full bg-brand/30 blur-3xl animate-drift" />
-        <span className="absolute -bottom-32 right-1/4 h-96 w-96 rounded-full bg-amber-200/50 blur-3xl animate-drift-slow" />
-        <span className="absolute right-[-6rem] top-10 h-72 w-72 rounded-full bg-[#0b0b0c]/10 blur-3xl animate-drift" />
-        <span className="absolute inset-0 opacity-[0.35] [background-image:radial-gradient(#0b0b0c22_1px,transparent_1px)] [background-size:22px_22px]" />
-      </div>
       <div className="relative min-h-[700px] sm:min-h-[660px] md:h-[540px] md:min-h-0">
         {slides.map((s, i) => (
           <div
