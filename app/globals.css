@@ -280,3 +280,10 @@
   33% { transform: translate(60px, -40px) scale(1.15); }
   66% { transform: translate(-40px, 30px) scale(0.9); }
 }
+
+/* Lift the back-to-top button above the product page's mobile buy dock while it is showing */
+@media (max-width: 767px) {
+  body:has([data-buy-dock="open"]) .back-to-top {
+    bottom: calc(3.6rem + 4.75rem + env(safe-area-inset-bottom));
+  }
+}

@@ -8,6 +8,7 @@ import Link from 'next/link';
 import {
   ChevronLeft,
   ChevronRight,
+  ArrowUpRight,
   X,
   Image as ImageIcon,
   Heart,
@@ -307,6 +308,8 @@ export default function ProductDetailPage() {
   const [lightboxIndex, setLightboxIndex] = useState(0);
   const addToCart = useAddToCartMutation();
   const swipeX = useRef(0);
+  const buyRef = useRef<HTMLDivElement | null>(null);
+  const [showDock, setShowDock] = useState(false);
 
   useEffect(() => {
     setMounted(true);
@@ -369,6 +372,18 @@ export default function ProductDetailPage() {
     setLightboxIndex(0);
     addRecentlyViewed(product);
   }, [product?.id]);
+
+  // Mobile buy dock: only once the main "Add to cart" button has scrolled up out of view
+  const hasProduct = Boolean(productQuery.data);
+  useEffect(() => {
+    const el = buyRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const io = new IntersectionObserver(([entry]) => {
+      setShowDock(!entry.isIntersecting && entry.boundingClientRect.top < 0);
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [hasProduct, mounted]);
 
   const gallery = useMemo(() => {
     if (!product) return [];
@@ -559,7 +574,7 @@ export default function ProductDetailPage() {
   ] as const;
 
   return (
-    <div className="bg-section-alt pb-32 md:pb-16">
+    <div className="bg-section-alt pb-28 md:pb-16">
       <div className="container pt-4 md:pt-6">
         {/* Breadcrumb */}
         <nav aria-label="Breadcrumb" className="mb-4 flex min-w-0 items-center gap-1.5 overflow-hidden text-xs text-muted-foreground sm:text-sm">
@@ -578,7 +593,7 @@ export default function ProductDetailPage() {
 
         <div className="grid gap-5 lg:grid-cols-12 lg:items-start lg:gap-8">
           {/* ───────── Gallery ───────── */}
-          <div className="lg:sticky lg:top-24 lg:col-span-7">
+          <div className="min-w-0 lg:sticky lg:top-24 lg:col-span-7">
             <div className="rounded-2xl border border-border bg-card p-2 sm:p-3">
               <div className="flex gap-3">
                 {gallery.length > 1 ? (
@@ -661,7 +676,7 @@ export default function ProductDetailPage() {
           </div>
 
           {/* ───────── Purchase panel ───────── */}
-          <div className="lg:col-span-5">
+          <div className="min-w-0 lg:col-span-5">
             <div className="rounded-2xl border border-border bg-card p-4 sm:p-6">
               <div className="flex flex-wrap items-center gap-2 text-xs">
                 {brandLabel ? <span className="font-semibold uppercase tracking-wider text-muted-foreground">{brandLabel}</span> : null}
@@ -731,7 +746,7 @@ export default function ProductDetailPage() {
                   <span className="text-sm font-semibold">Quantity</span>
                   {stockQty > 0 && inStock ? <span className="text-xs text-muted-foreground">{stockQty} available</span> : null}
                 </div>
-                <div className="mt-2 flex gap-3">
+                <div ref={buyRef} className="mt-2 flex gap-3">
                   <div className="flex h-12 shrink-0 items-center overflow-hidden rounded-full border border-border" role="group" aria-label="Quantity">
                     <button type="button" onClick={() => setQuantity((q) => Math.max(1, q - 1))} disabled={quantity <= 1 || !inStock} className="grid h-full w-11 place-items-center transition hover:bg-muted disabled:opacity-40" aria-label="Decrease quantity">
                       <Minus className="h-4 w-4" />
@@ -755,15 +770,34 @@ export default function ProductDetailPage() {
                   <p className="mt-2 text-right text-xs text-muted-foreground">Subtotal: <span className="font-semibold text-foreground">{formatGHS(finalPrice * quantity)}</span></p>
                 ) : null}
 
-                <div className="mt-3 grid grid-cols-2 gap-2">
-                  <button type="button" onClick={wish.toggle} disabled={wish.pending} aria-pressed={wish.inWishlist} className="inline-flex h-11 items-center justify-center gap-2 rounded-full border border-border text-sm font-semibold transition hover:border-foreground">
-                    <Heart className={`h-4 w-4 ${wish.inWishlist ? 'fill-brand text-brand-ink' : ''}`} />
-                    {wish.inWishlist ? 'Saved' : 'Wishlist'}
-                  </button>
-                  <a href={chatLink} target="_blank" rel="noopener noreferrer" aria-disabled={!WHATSAPP_NUMBER} className={`inline-flex h-11 items-center justify-center gap-2 rounded-full border border-green-600/40 text-sm font-semibold text-green-700 transition hover:bg-green-600 hover:text-white ${WHATSAPP_NUMBER ? '' : 'pointer-events-none opacity-50'}`}>
-                    <FaWhatsapp className="text-lg" />
-                    Ask on WhatsApp
+                <div className="mt-3 flex gap-3">
+                  <a
+                    href={chatLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-disabled={!WHATSAPP_NUMBER}
+                    className={`group flex min-h-[3.25rem] min-w-0 flex-1 items-center gap-3 rounded-full bg-[#25D366] py-1.5 pl-1.5 pr-5 text-white shadow-sm shadow-[#25D366]/30 transition hover:bg-[#1ebe5b] hover:shadow-md active:scale-[0.98] ${WHATSAPP_NUMBER ? '' : 'pointer-events-none opacity-50'}`}
+                  >
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-[#25D366] transition group-hover:scale-105">
+                      <FaWhatsapp className="text-2xl" />
+                    </span>
+                    <span className="min-w-0 flex-1 text-left leading-tight">
+                      <span className="block text-sm font-bold">Ask on WhatsApp</span>
+                      <span className="block truncate text-[11px] text-white/85">Questions, stock or delivery? We reply fast</span>
+                    </span>
+                    <ArrowUpRight className="h-4 w-4 shrink-0 opacity-80 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </a>
+                  <button
+                    type="button"
+                    onClick={wish.toggle}
+                    disabled={wish.pending}
+                    aria-pressed={wish.inWishlist}
+                    aria-label={wish.inWishlist ? 'Remove from wishlist' : 'Save to wishlist'}
+                    title={wish.inWishlist ? 'Saved to wishlist' : 'Save to wishlist'}
+                    className="grid h-[3.25rem] w-[3.25rem] shrink-0 place-items-center rounded-full border border-border transition hover:border-foreground"
+                  >
+                    <Heart className={`h-5 w-5 ${wish.inWishlist ? 'fill-brand text-brand-ink' : ''}`} />
+                  </button>
                 </div>
               </div>
 
@@ -865,13 +899,22 @@ export default function ProductDetailPage() {
       </div>
 
       {/* Sticky buy bar on phones, above the bottom tab bar */}
-      <div className="fixed inset-x-0 bottom-[calc(3.6rem+env(safe-area-inset-bottom))] z-30 border-t border-border bg-background/95 px-4 py-2.5 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur md:hidden">
+      <div
+        data-buy-dock={showDock ? 'open' : 'closed'}
+        aria-hidden={!showDock}
+        className={`fixed inset-x-0 bottom-[calc(3.6rem+env(safe-area-inset-bottom))] z-30 border-t border-border bg-background/95 px-4 py-2.5 shadow-[0_-4px_16px_rgba(0,0,0,0.06)] backdrop-blur transition-all duration-300 md:hidden ${
+          showDock ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-full opacity-0'
+        }`}
+      >
         <div className="flex items-center gap-3">
           <div className="min-w-0 flex-1">
             <p className="text-lg font-extrabold leading-tight">{formatGHS(finalPrice * (inStock ? quantity : 1))}</p>
             <p className="truncate text-[11px] text-muted-foreground">{inStock ? (quantity > 1 ? `${quantity} × ${formatGHS(finalPrice)}` : hasDiscount ? `Save ${discountPercent}%` : 'In stock') : 'Out of stock'}</p>
           </div>
-          <button type="button" onClick={handleAddToCart} disabled={!inStock || addToCart.isPending} className="inline-flex h-11 items-center gap-2 rounded-full bg-brand px-6 text-sm font-bold text-brand-foreground disabled:bg-muted disabled:text-muted-foreground">
+          <a href={chatLink} target="_blank" rel="noopener noreferrer" tabIndex={showDock ? 0 : -1} aria-label="Ask on WhatsApp" className={`grid h-11 w-11 shrink-0 place-items-center rounded-full bg-[#25D366] text-white ${WHATSAPP_NUMBER ? '' : 'hidden'}`}>
+            <FaWhatsapp className="text-xl" />
+          </a>
+          <button type="button" tabIndex={showDock ? 0 : -1} onClick={handleAddToCart} disabled={!inStock || addToCart.isPending} className="inline-flex h-11 items-center gap-2 rounded-full bg-brand px-6 text-sm font-bold text-brand-foreground disabled:bg-muted disabled:text-muted-foreground">
             <ShoppingCart className="h-4 w-4" />
             {!inStock ? 'Sold out' : addToCart.isPending ? 'Adding…' : 'Add to cart'}
           </button>
