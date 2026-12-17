@@ -12,6 +12,7 @@ import AuthBootstrap from '@/components/AuthBootstrap';
 import AppProviders from '@/components/AppProviders';
 import ThemeProvider from '@/components/ThemeProvider';
 import BackToTop from '@/components/BackToTop';
+import AnalyticsTracker from '@/components/AnalyticsTracker';
 
 import {
   absoluteUrl,
@@ -20,6 +21,8 @@ import {
   siteKeywords,
   siteName,
   siteUrl,
+  jsonLdString,
+  organizationJsonLd,
 } from '@/lib/seo';
 
 const defaultTitle = `${siteName} | Quality New & UK Used Laptops in Ghana`;
@@ -88,16 +91,14 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
-    { media: '(prefers-color-scheme: dark)', color: '#020817' },
-  ],
+  themeColor: '#ffffff',
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body className="flex min-h-dvh flex-col bg-background font-sans text-foreground antialiased">
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLdString(organizationJsonLd()) }} />
         <ThemeProvider>
           <AppProviders>
             <AuthBootstrap />
@@ -109,7 +110,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <Navbar />
             <div className="flex-1">{children}</div>
             <Footer />
-            <BackToTop />
+            <Suspense fallback={null}>
+            <AnalyticsTracker />
+          </Suspense>
+          <BackToTop />
             <Toaster />
           </AppProviders>
         </ThemeProvider>

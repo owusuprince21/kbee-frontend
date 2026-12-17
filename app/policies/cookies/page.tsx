@@ -1,7 +1,7 @@
 // app/policies/cookies/page.tsx
 import Link from "next/link";
 import type { Metadata } from "next";
-import { createPageMetadata } from "@/lib/seo";
+import { absoluteUrl, createPageMetadata } from "@/lib/seo";
 import {
   Cookie as CookieIcon,
   Info,
@@ -32,7 +32,7 @@ export default function CookiePolicyPage() {
     "@context": "https://schema.org",
     "@type": "WebPage",
     name: "KBee Computers Cookie Policy",
-    url: "https://www.kbeecomputers.com/policies/cookies",
+    url: absoluteUrl("/policies/cookies"),
     dateModified: LAST_UPDATED,
     about: {
       "@type": "Thing",

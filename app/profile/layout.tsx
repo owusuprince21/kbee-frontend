@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
-import { createPageMetadata } from '@/lib/seo';
+import { createPageMetadata, privatePageRobots } from '@/lib/seo';
 
 export const metadata: Metadata = createPageMetadata({
+  robots: privatePageRobots,
   title: 'Profile',
   description: 'Manage your KBee Computers customer profile, addresses, and account details.',
   path: '/profile',

@@ -2,7 +2,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import ShopBrowser from '@/components/shop/ShopBrowser';
-import { createPageMetadata } from '@/lib/seo';
+import { createPageMetadata, privatePageRobots } from '@/lib/seo';
 
 type PageProps = {
   searchParams: Promise<{ q?: string }>;
@@ -18,6 +18,8 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
       ? `Shop KBee Computers products matching ${q}, including quality laptops, accessories, storage, and computer essentials in Ghana.`
       : 'Search quality new and UK used laptops, accessories, storage, peripherals, and computer essentials from KBee Computers in Ghana.',
     path: q ? `/search?q=${encodeURIComponent(q)}` : '/search',
+    // result pages are thin, near-duplicate listings: crawl them for links, keep them out of the index
+    robots: privatePageRobots,
   });
 }
 

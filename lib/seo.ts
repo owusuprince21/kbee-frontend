@@ -96,10 +96,12 @@ export function createPageMetadata({
 }): Metadata {
   const fullTitle = seoTitle(title);
   const cardImage = image || ogImageForPath(path);
+  description = trimDescription(description);
 
   return {
     metadataBase: new URL(siteUrl),
-    title: fullTitle,
+    // absolute: the root layout's "%s | KBee Computers" template would add the brand a second time
+    title: { absolute: fullTitle },
     description,
     alternates: {
       canonical: absoluteUrl(path),
@@ -128,4 +130,69 @@ export function createPageMetadata({
     },
     robots,
   };
+}
+/** Search snippets show ~155 characters: cut on a word boundary and collapse whitespace. */
+export function trimDescription(text: string, max = 158) {
+  const clean = (text || '').replace(/\s+/g, ' ').trim();
+  if (clean.length <= max) return clean;
+  const cut = clean.slice(0, max - 1);
+  return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), 80)).replace(/[,.;:\s]+$/, '')}…`;
+}
+
+/** Pages that are personal or transactional: keep them out of search results, but let links be followed. */
+export const privatePageRobots: Metadata['robots'] = {
+  index: false,
+  follow: true,
+  googleBot: { index: false, follow: true },
+};
+
+/** Store-wide structured data: who we are, and how to search the site (sitelinks search box). */
+export function organizationJsonLd() {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': ['Organization', 'OnlineStore'],
+        '@id': `${siteUrl}/#organization`,
+        name: siteName,
+        url: siteUrl,
+        logo: absoluteUrl('/logo.jpeg'),
+        image: absoluteUrl(defaultOgImage),
+        description: siteDescription,
+        email: 'info@kbeecomputers.com',
+        telephone: '+233248147215',
+        address: { '@type': 'PostalAddress', addressLocality: 'Accra', addressCountry: 'GH' },
+        areaServed: { '@type': 'Country', name: 'Ghana' },
+        currenciesAccepted: 'GHS',
+        paymentAccepted: 'Card, Mobile Money',
+        foundingDate: '2014-09',
+      },
+      {
+        '@type': 'WebSite',
+        '@id': `${siteUrl}/#website`,
+        url: siteUrl,
+        name: siteName,
+        inLanguage: 'en-GH',
+        publisher: { '@id': `${siteUrl}/#organization` },
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: { '@type': 'EntryPoint', urlTemplate: `${siteUrl}/search?q={search_term_string}` },
+          'query-input': 'required name=search_term_string',
+        },
+      },
+    ],
+  };
+}
+
+export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.name, item: absoluteUrl(it.path) })),
+  };
+}
+
+/** Serialize JSON-LD safely for a <script> tag. */
+export function jsonLdString(data: unknown) {
+  return JSON.stringify(data).replace(/</g, '\\u003c');
 }

@@ -1,7 +1,7 @@
 // app/policies/privacy/page.tsx
 import Link from "next/link";
 import type { Metadata } from "next";
-import { createPageMetadata } from "@/lib/seo";
+import { absoluteUrl, createPageMetadata } from "@/lib/seo";
 import {
   Shield,
   Database,
@@ -34,7 +34,7 @@ export default function PrivacyPolicyPage() {
     "@context": "https://schema.org",
     "@type": "PrivacyPolicy",
     name: "KBee Computers Privacy Policy",
-    url: "https://www.kbeecomputers.com/policies/privacy",
+    url: absoluteUrl("/policies/privacy"),
     dateModified: LAST_UPDATED,
     publisher: {
       "@type": "Organization",

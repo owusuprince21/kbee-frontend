@@ -47,11 +47,11 @@ const provider = new GoogleAuthProvider();
 const AUTH_PERSISTENCE = process.env.NEXT_PUBLIC_FIREBASE_AUTH_PERSISTENCE || "local";
 
 /**
- * "redirect" (default): Google sign-in navigates to Google and back.
- * "popup": opens a popup instead (handy on localhost, where browsers block the
- * third-party storage the redirect flow needs unless authDomain is your own domain).
+ * "popup" (default): Google sign-in opens in a popup and the page never reloads, which
+ * is the fastest flow. Set NEXT_PUBLIC_GOOGLE_SIGNIN_MODE=redirect at build time to
+ * navigate to Google and back instead.
  */
-export const GOOGLE_SIGNIN_MODE = process.env.NEXT_PUBLIC_GOOGLE_SIGNIN_MODE === "popup" ? "popup" : "redirect";
+export const GOOGLE_SIGNIN_MODE = process.env.NEXT_PUBLIC_GOOGLE_SIGNIN_MODE === "redirect" ? "redirect" : "popup";
 
 /** Result of a Google redirect sign-in. Firebase hands it out once, so every caller shares one promise. */
 let redirectResultPromise: ReturnType<typeof getRedirectResult> | null = null;

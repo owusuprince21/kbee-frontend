@@ -1,7 +1,7 @@
 // app/policies/returns/page.tsx
 import Link from "next/link";
 import type { Metadata } from "next";
-import { createPageMetadata } from "@/lib/seo";
+import { absoluteUrl, createPageMetadata } from "@/lib/seo";
 import HeroCrumb from '@/components/static/HeroCrumb';
 
 const LAST_UPDATED: string = new Date().toLocaleDateString('en-US', {
@@ -25,7 +25,7 @@ export default function ReturnsPolicyPage() {
     "@context": "https://schema.org",
     "@type": "MerchantReturnPolicy",
     name: "KBee Computers Return & Exchange Policy",
-    url: "https://www.kbeecomputers.com/policies/returns",
+    url: absoluteUrl("/policies/returns"),
     merchantReturnDays: 7,
     returnPolicyCategory: "MerchantReturnFiniteReturnWindow",
     refundType: "ExchangeRefund",

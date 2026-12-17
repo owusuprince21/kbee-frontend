@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { notFound } from 'next/navigation';
 import ShopBrowser from '@/components/shop/ShopBrowser';
-import { createPageMetadata } from '@/lib/seo';
+import { breadcrumbJsonLd, createPageMetadata, jsonLdString } from '@/lib/seo';
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -80,6 +80,18 @@ export default async function CategoryPage({ params }: PageProps) {
 
   return (
     <Suspense fallback={<div className="container py-12"><div className="skeleton h-10 w-48" /></div>}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: jsonLdString(
+            breadcrumbJsonLd([
+              { name: 'Home', path: '/' },
+              { name: 'Shop', path: '/shop' },
+              { name, path: `/category/${slug}` },
+            ])
+          ),
+        }}
+      />
       <ShopBrowser
         title={name}
         subtitle={category?.description || undefined}

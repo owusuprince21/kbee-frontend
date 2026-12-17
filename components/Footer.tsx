@@ -8,10 +8,10 @@ import { FaFacebookF, FaInstagram, FaTiktok, FaWhatsapp } from 'react-icons/fa6'
 import { listCategories, type Category } from '@/lib/api/categories';
 
 const socialLinks = [
-  { label: 'Facebook', href: '#', icon: FaFacebookF },
-  { label: 'Instagram', href: '#', icon: FaInstagram },
-  { label: 'TikTok', href: '#', icon: FaTiktok },
-  { label: 'WhatsApp', href: 'https://wa.me/233248147215', icon: FaWhatsapp },
+  { label: 'Facebook', href: '#', icon: FaFacebookF, color: 'bg-[#1877F2] hover:bg-[#0f63d6]' },
+  { label: 'Instagram', href: '#', icon: FaInstagram, color: 'bg-gradient-to-tr from-[#feda75] via-[#d62976] to-[#4f5bd5] hover:brightness-110' },
+  { label: 'TikTok', href: '#', icon: FaTiktok, color: 'bg-[#000000] ring-1 ring-white/25 hover:ring-white/60' },
+  { label: 'WhatsApp', href: 'https://wa.me/233248147215', icon: FaWhatsapp, color: 'bg-[#25D366] hover:bg-[#1ebe5b]' },
 ];
 
 const paymentMethods = [
@@ -78,16 +78,17 @@ export default function Footer() {
               Your trusted source for quality new and UK-used laptops, accessories and computer equipment, with nationwide delivery across Ghana.
             </p>
             <div className="mt-5 flex gap-2">
-              {socialLinks.map(({ label, href, icon: Icon }) => (
+              {socialLinks.map(({ label, href, icon: Icon, color }) => (
                 <a
                   key={label}
                   href={href}
                   target={href.startsWith('http') ? '_blank' : undefined}
                   rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
                   aria-label={label}
-                  className="grid h-10 w-10 place-items-center rounded-full bg-white/10 text-brand-foreground transition hover:bg-brand"
+                  title={label}
+                  className={`grid h-10 w-10 place-items-center rounded-full text-white shadow-sm transition hover:-translate-y-0.5 ${color}`}
                 >
-                  <Icon className="h-4 w-4" />
+                  <Icon className="h-[18px] w-[18px]" />
                 </a>
               ))}
             </div>
