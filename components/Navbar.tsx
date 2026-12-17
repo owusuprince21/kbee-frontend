@@ -168,7 +168,7 @@ export default function Navbar() {
               Shop
             </Link>
 
-            <DropdownMenu>
+            <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
                 <button type="button" className={`${pill(isActive('/category'))} inline-flex items-center gap-1 outline-none`}>
                   Categories <ChevronDown className="h-4 w-4 opacity-70" />
@@ -189,7 +189,7 @@ export default function Navbar() {
               </DropdownMenuContent>
             </DropdownMenu>
 
-            <DropdownMenu>
+            <DropdownMenu modal={false}>
               <DropdownMenuTrigger asChild>
                 <button type="button" className={`${pill(false)} inline-flex items-center gap-1 outline-none`}>
                   Pages <ChevronDown className="h-4 w-4 opacity-70" />
@@ -235,7 +235,7 @@ export default function Navbar() {
             </Link>
 
             {user ? (
-              <DropdownMenu>
+              <DropdownMenu modal={false}>
                 <DropdownMenuTrigger asChild>
                   <button type="button" className={`${iconBtn} hidden overflow-hidden outline-none sm:grid`} aria-label="Account menu">
                     {user.photoURL ? (
